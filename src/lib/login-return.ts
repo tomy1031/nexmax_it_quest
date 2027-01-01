@@ -45,7 +45,7 @@ export type LoginDestination = { path: string; kind: "student" | "teacher" };
 /** Build a new route from known values; never send the input directly to the router. */
 export function safeLoginDestination(path: string, search = ""): LoginDestination | null {
   if (/[^a-z0-9/_-]/.test(path)) return null;
-  if (path === "/admin" || path === "/admin/jiko" || path === "/admin/live-review") {
+  if (["/admin", "/admin/jiko", "/admin/live-review", "/admin/offline"].includes(path)) {
     return { path, kind: "teacher" };
   }
   if (path === "/dive" || path === "/stages" || path === "/listen")

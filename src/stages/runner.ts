@@ -474,6 +474,7 @@ export class StageRunner {
               prompt: beat.prompt,
               options: beat.options.map((o) => o.text),
               noWords: beat.noWords,
+              right: beat.options.findIndex((o) => o.correct),
             },
           });
           const i = await this.waitFor("choice");

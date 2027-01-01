@@ -74,7 +74,7 @@ it("講師は初めからON、学生とゲストはOFF。明示設定を役割�
 it("役割を読み終えるまではOFF、DBだけを信頼し、アカウントが変われば古い結果は捨てる", async () => {
   vi.useFakeTimers();
   vi.stubGlobal("fetch", async () => ({ ok: true }));
-  vi.stubGlobal("window", { setTimeout, clearTimeout });
+  vi.stubGlobal("window", { setTimeout, clearTimeout, addEventListener: () => undefined });
   const current = () => verifiedTeacherId(useAuth.getState());
   db.found.set("teacher-a", async () => ({ data: { is_admin: true } }));
   db.found.set("student", async () => ({ data: { is_admin: false } }));

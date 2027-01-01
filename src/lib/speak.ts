@@ -1,3 +1,4 @@
+import { testMode } from "@/lib/test-mode";
 import { useEffect, useState } from "react";
 import { create } from "zustand";
 import {
@@ -274,7 +275,7 @@ function speakLiveOrBrowser(
 ): void {
   if (seq !== speakSeq) return;
   const apiKey = useSettings.getState().geminiKey.trim();
-  if (!apiKey) {
+  if (!apiKey || testMode.offline) {
     playBrowserSpeech(spoken, profile, rate, seq, activeKey, opts);
     return;
   }

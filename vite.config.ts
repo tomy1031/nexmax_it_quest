@@ -2,11 +2,12 @@ import { fileURLToPath, URL } from "node:url";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
+import { offlineFiles } from "./scripts/offline_files_plugin";
 
 export default defineConfig({
   // 配る先（Cloudflare / GitHub Pages のサブパス）が決まったら VITE_BASE で変える
   base: process.env.VITE_BASE ?? "/",
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), offlineFiles()],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

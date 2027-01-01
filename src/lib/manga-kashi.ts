@@ -3,6 +3,7 @@
  * - どこを 読むか・どの コマを 書くかは content/manga-kashi.json。絵と セリフは ライブラリの まんがを そのまま 使う。
  * - 判定は 先輩に 伝える 画面と 同じ 作り（src/lib/renraku.ts）。書いた 1つの 文を、どの 部分でも 見る。
  */
+import { canAskAi } from "@/lib/test-mode";
 import kashiJson from "@content/manga-kashi.json";
 import type { MangaKashiItem, MangaRead } from "@/content/schema";
 import type { Rect, Unit } from "@/app/library/manga-direction";
@@ -61,7 +62,7 @@ export async function judgeKoma(
   fetchImpl: typeof fetch = fetch,
 ): Promise<ShitsumonJudgeResult> {
   const rule = judgeKomaRule(item, text, spoken);
-  if (!rule.passed || !apiKey.trim()) return rule;
+  if (!rule.passed || !canAskAi(apiKey)) return rule;
   const texts = Object.fromEntries(item.fields.map((f) => [f.id, text]));
   // 1つの 文を 1回だけ わたす 形（spoken の 形）で たずねる
   return judgeRenraku(apiKey, item.context, item.fields, texts, { spoken: true }, fetchImpl);

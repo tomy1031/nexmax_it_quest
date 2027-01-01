@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Redirect, Route, Router, Switch, useLocation, useSearch } from "wouter";
+import { TestMemoHost } from "@/app/test-memo/TestMemoHost";
 import { TitleScreen } from "@/app/TitleScreen";
 import { SettingsScreen } from "@/app/SettingsScreen";
 import { StoryScreen } from "@/app/StoryScreen";
@@ -46,6 +47,10 @@ const HappyoCardScreen = lazy(() => import("@/app/HappyoCardScreen"));
 const MitsumoriCardScreen = lazy(() => import("@/app/MitsumoriCardScreen"));
 const LiveReviewScreen = lazy(() =>
   import("@/app/admin/LiveReviewScreen").then((m) => ({ default: m.LiveReviewScreen })),
+);
+// オフラインの 準備と、遊びながら 取った メモ（管理者だけ。docs/design/35_オフラインの確認.md）
+const OfflineScreen = lazy(() =>
+  import("@/app/test-memo/OfflineScreen").then((m) => ({ default: m.OfflineScreen })),
 );
 // チームの 企画シート（プノンペンの IDO。授業の チーム課題。docs/design/19_案件の構成.md §25-5）
 const IdoTeamScreen = lazy(() => import("@/app/IdoTeamScreen"));
@@ -227,6 +232,11 @@ export function App() {
               <LiveReviewScreen />
             </GlossOff>
           </Route>
+          <Route path="/admin/offline">
+            <GlossOff>
+              <OfflineScreen />
+            </GlossOff>
+          </Route>
           <Route path="/admin">
             <GlossOff>
               <AdminScreen />
@@ -243,6 +253,8 @@ export function App() {
       <Cheers />
       {/* ことばの カード。どの 画面でも、文の 中の ことばを 押すと 上に 出る */}
       <WordCardHost />
+      {/* 遊びながら 取る メモの ボタン（管理者が 出した 端末だけ） */}
+      <TestMemoHost />
     </Router>
   );
 }

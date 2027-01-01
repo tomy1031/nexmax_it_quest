@@ -4,6 +4,7 @@
  * 決まりで ✕の 欄（名前・件の ことばが 無い・番号の 数字が ちがう）は、AI が どう 答えても ✕の まま（合格の 線を ずらさない）。
  * 番号の 欄は 数字が 合って いるかだけなので、AI に 聞かない。
  */
+import { canAskAi } from "@/lib/test-mode";
 import type { DengonFieldId, DengonTask } from "@/content/schema";
 import { createDecision, type DecisionQuestion } from "@/lib/ai/decisions";
 import {
@@ -21,7 +22,7 @@ export async function judgeDengon(
   fetchImpl: typeof fetch = fetch,
 ): Promise<DengonJudgeResult> {
   const rule = judgeDengonRule(texts, memo);
-  if (!apiKey.trim()) return rule;
+  if (!canAskAi(apiKey)) return rule;
   const asked = memo.fields.filter((f) => f.digits === undefined);
   const input = [
     `Situation: ${memo.context}`,

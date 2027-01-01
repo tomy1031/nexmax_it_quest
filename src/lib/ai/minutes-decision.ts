@@ -4,6 +4,7 @@
  * 決まりで ✕の 欄（5字より 短い）は、AI が どう 答えても ✕の まま。です・ます は 決まりで 見る（合格の 線を そろえる）。
  * テスト（e2e）は window.__fakeDecision.minutes を 置くと、それを 順に 返す。
  */
+import { canAskAi } from "@/lib/test-mode";
 import type { MeetingFile } from "@/content/schema";
 import { createDecision, type DecisionQuestion } from "@/lib/ai/decisions";
 import { isDevTools } from "@/lib/env";
@@ -41,7 +42,7 @@ export async function judgeMinutes(
   }
   const mn = minutesOf(m);
   const rule = judgeMinutesRule(m, texts, notes);
-  if (!apiKey.trim() || !mn) return rule;
+  if (!canAskAi(apiKey) || !mn) return rule;
 
   const input = [
     `Situation: ${mn.context}`,

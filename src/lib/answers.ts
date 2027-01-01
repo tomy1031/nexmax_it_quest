@@ -38,8 +38,14 @@ let timer: number | null = null;
 let sending: Promise<void> = Promise.resolve();
 
 function loggedIn(): boolean {
-  return Boolean(fakeProgress()) || Boolean(useAuth.getState().session);
+  const { session, offline } = useAuth.getState();
+  // ネットの 無い 所での 確かめ（管理者）は 記録しない（学生の 記録に まざらない）
+  return Boolean(fakeProgress()) || (Boolean(session) && !offline);
 }
+
+/** さいごに 出た 答え（確かめる ときの メモに 付ける。docs/design/35_オフラインの確認.md §4）。 */
+let last: Pick<AnswerInput, "itemId" | "label" | "answer" | "result"> | null = null;
+export const lastAnswer = () => last;
 
 function stripHint(row: AnswerPayload): Omit<AnswerPayload, "used_en_hint"> {
   const { used_en_hint: _unused, ...rest } = row;
@@ -101,6 +107,7 @@ export function flushAnswers(): Promise<void> {
 export function logAnswer(a: AnswerInput): void {
   try {
     if (typeof window === "undefined") return;
+    last = { itemId: a.itemId, label: a.label, answer: a.answer, result: a.result };
     rememberMine(a);
     const play = usePlay.getState();
     const where = a.where ?? { stageId: play.stageId, sectionId: play.sectionId };

@@ -55,7 +55,8 @@ export interface PlayState {
    * 目当て（objective）の ladder の 光は ここに 入れず、hintTargetOf() が hintLevel から 出す。
    */
   hintTarget: string | null;
-  choice: { prompt: string; options: string[]; noWords?: boolean } | null;
+  /** right は 正しい 札の 番号（管理者の「合格に して 進む」だけが 使う。画面には 出さない）。 */
+  choice: { prompt: string; options: string[]; noWords?: boolean; right?: number } | null;
   tip: string | null;
   panel: { id: PanelId; mode?: string } | null;
   /** 学生が 自分の ことばで 答える 欄（台本の hanasu。panel "hanasu" と 一緒に 出る）。 */

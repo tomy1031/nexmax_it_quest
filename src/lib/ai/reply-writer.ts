@@ -4,6 +4,7 @@
  * - 返って きた 文は checkReply を 通す。キーが 無い・失敗・遅い・検査で 落ちた ときは、決まりの 返事（ruleLines）を 使う。
  * - 合格・不合格は 決めない。日付・予定は 書かせない（content/nittei.json から 計算する）。
  */
+import { logAi, testMode } from "@/lib/test-mode";
 import { isDevTools } from "@/lib/env";
 import {
   checkReply,
@@ -129,8 +130,12 @@ export async function writeReply(
     const next = window.__fakeDecision.reply.shift();
     if (next) return accept(next);
   }
+  const done = logAi({ kind: "reply", system: replySystem(r), input: replyData(r, input) });
   const key = apiKey.trim();
-  if (!key) return rule;
+  if (!key || testMode.offline) {
+    done({ source: "rule", lines: rule.lines });
+    return rule;
+  }
 
   const abort = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -149,7 +154,9 @@ export async function writeReply(
     return null;
   };
   try {
-    return accept(await Promise.race([run().catch(() => null), late]));
+    const reply = accept(await Promise.race([run().catch(() => null), late]));
+    done(reply);
+    return reply;
   } finally {
     clearTimeout(timer);
   }

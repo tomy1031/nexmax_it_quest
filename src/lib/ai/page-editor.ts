@@ -6,6 +6,7 @@
  *   いちばん 上の 言葉は、学生の 文の 中に ある 字だけ（AI が 考えた 言葉は 入れない）。
  * - キーが 無い・失敗・遅い・使える 操作が 無い ときは、決まりの 読み方（parseEdit）を 使う。例外は 投げない。
  */
+import { logAi, testMode } from "@/lib/test-mode";
 import { REPLY_MODELS } from "@/lib/ai/reply-writer";
 import { isDevTools } from "@/lib/env";
 import {
@@ -231,8 +232,18 @@ export async function planEdit(
     const next = window.__fakeDecision.edit.shift();
     if (next) return accept(next);
   }
+  const done = logAi({
+    kind: "edit",
+    system: SYSTEM,
+    input: JSON.stringify({ request, current: ctx.current, order: ctx.page.order }, null, 2),
+    ask: EDIT_FUNCTIONS,
+  });
   const key = apiKey.trim();
-  if (!key) return rule();
+  if (!key || testMode.offline) {
+    const plan = rule();
+    done(plan);
+    return plan;
+  }
 
   const body = JSON.stringify({
     systemInstruction: { parts: [{ text: SYSTEM }] },
@@ -271,7 +282,9 @@ export async function planEdit(
     return null;
   };
   try {
-    return accept(await Promise.race([run().catch(() => null), late]));
+    const plan = accept(await Promise.race([run().catch(() => null), late]));
+    done(plan);
+    return plan;
   } finally {
     clearTimeout(timer);
   }

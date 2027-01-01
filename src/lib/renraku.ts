@@ -11,6 +11,7 @@
  * - キーが あれば、決まりで ✕で ない 部分だけ、AI に check の 文で 意味も 見て もらう（shitsumon と 同じ やり方）。
  *   決まりの ✕は AI が どう 答えても ✕の まま。
  */
+import { canAskAi } from "@/lib/test-mode";
 import { create } from "zustand";
 import renrakuJson from "@content/renraku.json";
 import type { RenrakuItem, RenrakuTellOnly, RenrakuWay, ShitsumonField } from "@/content/schema";
@@ -145,7 +146,7 @@ export async function judgeRenraku(
   fetchImpl: typeof fetch = fetch,
 ): Promise<ShitsumonJudgeResult> {
   const rule = judgeRenrakuRule(texts, fields, opts);
-  if (!apiKey.trim()) return rule;
+  if (!canAskAi(apiKey)) return rule;
   const asked = fields.filter((f) => rule.items[f.id]?.status !== "missing");
   if (asked.length === 0) return rule;
   const input = opts.spoken

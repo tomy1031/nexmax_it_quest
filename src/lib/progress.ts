@@ -40,7 +40,8 @@ let timer: number | null = null;
 let sending: Promise<void> = Promise.resolve();
 
 function loggedIn(): boolean {
-  return Boolean(fakeProgress()) || Boolean(useAuth.getState().session);
+  const { session, offline } = useAuth.getState();
+  return Boolean(fakeProgress()) || (Boolean(session) && !offline);
 }
 
 const keyOf = (stageId: string, sectionId: string) => `${stageId}/${sectionId}`;

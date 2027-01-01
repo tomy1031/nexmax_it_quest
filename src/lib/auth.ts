@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { BASE_URL, isSupabaseConfigured, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/env";
+import { dropPass, givePass, readPass } from "@/lib/offline/pass";
+import { testMode } from "@/lib/test-mode";
 
 /**
  * Google ログイン（Supabase）。設定が無いときは外部に接続しない。
@@ -20,6 +22,8 @@ interface AuthState {
   adminStatus: "checking" | "ready" | "unavailable";
   /** ログインの道（Supabase）が使えないとき、その理由（画面に出す）。 */
   problem: "unreachable" | null;
+  /** 準備した 管理者の 端末を、ネットの 無い 所で 開いて いる（docs/design/35_オフラインの確認.md §3）。 */
+  offline: boolean;
 }
 
 export const useAuth = create<AuthState>(() => ({
@@ -29,6 +33,7 @@ export const useAuth = create<AuthState>(() => ({
   isAdmin: false,
   adminStatus: "ready",
   problem: null,
+  offline: false,
 }));
 
 let client: Promise<SupabaseClient> | null = null;
@@ -47,6 +52,12 @@ const AUTH_WAIT_MS = 20_000;
 
 /** Supabase の口（ログインした人として DB を読み書きするときにも使う）。 */
 export function supabaseClient(): Promise<SupabaseClient> {
+  // ネットの 無い 所では 待たせず、すぐ「つながらない」と 返す（遊ぶのを 止めない。記録も 送らない）
+  if (useAuth.getState().offline) return Promise.reject(new Error("offline"));
+  return loginClient();
+}
+
+function loginClient(): Promise<SupabaseClient> {
   client ??= import("@supabase/supabase-js").then(({ createClient }) =>
     createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: { flowType: "pkce", detectSessionInUrl: true, persistSession: true },
@@ -70,10 +81,11 @@ async function refreshAdmin(session: Session, n: number): Promise<void> {
       .maybeSingle();
     // 別の人に入れかわっていたら使わない
     if (!isCurrent()) return;
-    useAuth.setState({
-      isAdmin: !error && data?.is_admin === true,
-      adminStatus: error ? "unavailable" : "ready",
-    });
+    const isAdmin = !error && data?.is_admin === true;
+    useAuth.setState({ isAdmin, adminStatus: error ? "unavailable" : "ready" });
+    // 準備した 端末の 印は、管理者だと 確かめる たびに 14日 のばす。管理者で なくなったら 消す
+    if (isAdmin && readPass()) givePass(session.user.id);
+    else if (!error && !isAdmin) dropPass();
   } catch {
     if (isCurrent()) useAuth.setState({ isAdmin: false, adminStatus: "unavailable" });
   } finally {
@@ -110,7 +122,44 @@ function clearSession() {
     email: null,
     isAdmin: false,
     adminStatus: "ready",
+    offline: false,
   });
+  testMode.offline = false;
+}
+
+/**
+ * Supabase に つながらない とき。準備した 管理者の 端末だけは、印（offline-pass）で 開く。
+ * ほかの 端末は いままで どおり 開かない（「つながりません」を 出す）。
+ */
+function unreachable(): void {
+  if (openOffline()) return;
+  clearSession();
+  useAuth.setState({ problem: "unreachable" });
+}
+
+function openOffline(): boolean {
+  const pass = readPass();
+  if (!pass) return false;
+  // もう 本人を 確かめた あとに 切れた ときは、そのまま 続ける
+  if (useAuth.getState().session) return true;
+  testMode.offline = true;
+  useAuth.setState({
+    ready: true,
+    // DB には つながない。名前だけの 形（access_token は 空なので、ネットが 戻ると 必ず 確かめ直す）
+    session: {
+      access_token: "",
+      refresh_token: "",
+      token_type: "bearer",
+      expires_in: 0,
+      user: { id: pass.id, aud: "", app_metadata: {}, user_metadata: {}, created_at: "" },
+    },
+    email: null,
+    isAdmin: true,
+    adminStatus: "ready",
+    problem: null,
+    offline: true,
+  });
+  return true;
 }
 
 /** 端末に保存した情報だけで体験を開かない。Supabase が本人を確かめたあとに状態を渡す。 */
@@ -132,17 +181,17 @@ async function verifySession(supabase: SupabaseClient, session: Session | null):
   }
   const n = ++verification;
   const deadline = window.setTimeout(() => {
-    if (n !== verification) return;
-    clearSession();
-    useAuth.setState({ problem: "unreachable" });
+    if (n === verification) unreachable();
   }, AUTH_WAIT_MS);
   try {
     const { data, error } = await supabase.auth.getUser(session.access_token);
     if (n !== verification) return;
+    if (error && (!error.status || error.status >= 500)) {
+      unreachable();
+      return;
+    }
     if (error || !data.user || data.user.id !== session.user.id) {
       clearSession();
-      if (error && (!error.status || error.status >= 500))
-        useAuth.setState({ problem: "unreachable" });
       return;
     }
     const verified = { ...session, user: data.user };
@@ -153,28 +202,70 @@ async function verifySession(supabase: SupabaseClient, session: Session | null):
       isAdmin: false,
       adminStatus: "checking",
       problem: null,
+      offline: false,
     });
+    testMode.offline = false;
     void refreshAdmin(verified, n);
   } catch {
-    if (n !== verification) return;
-    clearSession();
-    useAuth.setState({ problem: "unreachable" });
+    if (n === verification) unreachable();
   } finally {
     window.clearTimeout(deadline);
   }
 }
 
+/** 準備した 端末で、つながるかを 待つ 時間（機内の Wi-Fi の ように「つながった ふり」を する 所が ある）。 */
+const PASS_WAIT_MS = 6_000;
+
 export async function initAuth(): Promise<void> {
   if (!isSupabaseConfigured) return;
+  watchNetwork();
+  if (readPass()) {
+    if (!navigator.onLine && openOffline()) return;
+    window.setTimeout(() => {
+      if (!useAuth.getState().session) openOffline();
+    }, PASS_WAIT_MS);
+  }
+  await startLogin();
+}
+
+/** 準備した 端末で、遊んで いる 間に ネットが 切れた・戻った とき（印の 無い 端末では 何も しない）。 */
+function watchNetwork(): void {
+  window.addEventListener("offline", () => {
+    if (!useAuth.getState().session || !readPass()) return;
+    testMode.offline = true;
+    useAuth.setState({ offline: true });
+  });
+  window.addEventListener("online", () => {
+    const { offline, session } = useAuth.getState();
+    if (!offline) return;
+    testMode.offline = false;
+    useAuth.setState({ offline: false });
+    // 印だけで 開いて いた ときは、いつもの とおり Supabase で 確かめ直す
+    if (!session?.access_token) void startLogin();
+  });
+}
+
+let watching = false;
+
+async function startLogin(): Promise<void> {
   void loginServiceOk().then((ok) => {
-    if (!ok && !useAuth.getState().session) useAuth.setState({ problem: "unreachable" });
+    if (ok || useAuth.getState().session) return;
+    if (!openOffline()) useAuth.setState({ problem: "unreachable" });
   });
   try {
-    const supabase = await supabaseClient();
+    const supabase = await loginClient();
     const { data, error } = await supabase.auth.getSession();
-    if (error && (!error.status || error.status >= 500))
-      useAuth.setState({ problem: "unreachable" });
+    if (error && (!error.status || error.status >= 500)) {
+      // 期限の 切れた ログインは、つながらないと 読み直せない
+      if (!data.session && openOffline()) return;
+      if (!useAuth.getState().offline) useAuth.setState({ problem: "unreachable" });
+    }
     const first = verifySession(supabase, data.session);
+    if (watching) {
+      await first;
+      return;
+    }
+    watching = true;
     supabase.auth.onAuthStateChange((event, session) => {
       if (event === "INITIAL_SESSION") return;
       if (!session) {
@@ -201,13 +292,12 @@ export async function initAuth(): Promise<void> {
     });
     await first;
   } catch {
-    clearSession();
-    useAuth.setState({ problem: "unreachable" });
+    unreachable();
   }
 }
 
 export async function signInWithGoogle(): Promise<void> {
-  const supabase = await supabaseClient();
+  const supabase = await loginClient();
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     // すでに Supabase に 許可した URL。戻ったら アプリの タイトルを 開く。
@@ -217,8 +307,9 @@ export async function signInWithGoogle(): Promise<void> {
 }
 
 export async function signOut(): Promise<void> {
-  const supabase = await supabaseClient();
+  const supabase = await loginClient();
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
+  dropPass();
   clearSession();
 }

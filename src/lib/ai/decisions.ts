@@ -11,6 +11,7 @@
  *
  * テスト（e2e）では window.__fakeDecision を 置いて 本物の API を 呼ばずに 通す。
  */
+import { canAskAi, logAi, testMode } from "@/lib/test-mode";
 import { type MailFieldId, type MailTask, type WrapReportData } from "@/content/schema";
 import { isDevTools } from "@/lib/env";
 import { idoStoryParts, judgeIdoStoryRule, idoStoryShapeMiss, type IdoStoryJudge } from "@/lib/ido";
@@ -113,8 +114,35 @@ export async function createDecision(
   fetchImpl: typeof fetch = fetch,
   requiredAnswers: readonly string[] = Object.keys(questions),
 ): Promise<DecisionResponse> {
+  const done = logAi({
+    kind: "judge",
+    system: DECISION_MODEL,
+    input:
+      typeof input === "string"
+        ? input
+        : JSON.stringify(input, (k, v: unknown) => (k === "data" ? "(voice)" : v), 2),
+    ask: questions,
+  });
+  try {
+    const res = await postDecision(apiKey, input, questions, fetchImpl, requiredAnswers);
+    done(res.answers);
+    return res;
+  } catch (e) {
+    done(e instanceof DecisionError ? e.reason : String(e));
+    throw e;
+  }
+}
+
+async function postDecision(
+  apiKey: string,
+  input: string | DecisionInputBlock[],
+  questions: Record<string, DecisionQuestion>,
+  fetchImpl: typeof fetch,
+  requiredAnswers: readonly string[],
+): Promise<DecisionResponse> {
   const key = apiKey.trim();
   if (!key) throw new DecisionError("noKey");
+  if (testMode.offline) throw new DecisionError("network");
 
   let res: Response;
   try {
@@ -486,7 +514,7 @@ export async function judgeWrapReport(
     if (next) return next;
   }
   // この 日報は カンバンの 事実を 確認する 問題。AI の 有無で 合否を 変えない。
-  if (!apiKey.trim() || report.id === "nippo-yugata") return judgeWrapRule(texts, report);
+  if (!canAskAi(apiKey) || report.id === "nippo-yugata") return judgeWrapRule(texts, report);
 
   const input = [
     `Situation: ${report.context}`,
@@ -576,7 +604,7 @@ export async function judgeReviewQuestion(
     if (next) return next;
   }
   const rule = judgeReviewRule(params.text, params.replies);
-  if (!apiKey.trim()) return rule;
+  if (!canAskAi(apiKey)) return rule;
 
   const input = [
     "The learner (JLPT N5-N4) is reviewing a pull request by their senior colleague Hendy.",
@@ -651,7 +679,7 @@ export async function judgeMail(
     if (next) return next;
   }
   const rule = judgeMailRule(texts, mail);
-  if (!apiKey.trim()) return rule;
+  if (!canAskAi(apiKey)) return rule;
 
   // 候補日の 欄（kind slot）は 予定の 表で 決まりだけで 見る。はじめから 入って いる 欄（given）は 学生が 書いて いない（AI には 聞かない）
   const asked = mail.fields.filter((f) => f.kind !== "slot" && !f.given);
@@ -727,7 +755,7 @@ export async function judgeIdoStory(
     if (next) return next;
   }
   const rule = judgeIdoStoryRule(params.lines);
-  if (idoStoryShapeMiss(params.lines) || rule.miss === null || !apiKey.trim()) return rule;
+  if (idoStoryShapeMiss(params.lines) || rule.miss === null || !canAskAi(apiKey)) return rule;
   const text = params.lines
     .map((l) => l.trim())
     .filter(Boolean)
