@@ -11,6 +11,7 @@ import {
   newPending,
   raiseHint,
   sendDelay,
+  latestStage,
   stuckStudents,
   toPayload,
   type ClassRow,
@@ -232,5 +233,20 @@ describe("先生の 画面の 表", () => {
     ]);
     expect(hardWords(rows, { limit: 1 })).toHaveLength(1);
     expect(hardWords(rows, { stageId: "stage2" })).toEqual([]);
+  });
+
+  it("いちばん 最近 進めた ステージ（先生の 画面が はじめに 開く 所）", () => {
+    const at = (stage_id: string | null, updated_at: string | null) =>
+      row({ profile_id: "p1", stage_id, updated_at });
+    const known = new Set(["junbi", "stage1", "life"]);
+    const list = [
+      at("stage1", "2027-01-06T01:00:00Z"),
+      at("life", "2027-01-06T03:00:00Z"),
+      at("junbi", "2027-01-06T00:30:00Z"),
+      at("kakushi", "2027-01-06T09:00:00Z"),
+      at(null, null),
+    ];
+    expect(latestStage(list, known)).toBe("life");
+    expect(latestStage([at(null, null)], known)).toBeNull();
   });
 });
