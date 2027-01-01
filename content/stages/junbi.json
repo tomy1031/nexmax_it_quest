@@ -120,7 +120,8 @@
         { "t": "panel", "id": "junbi", "mode": "game" },
         { "t": "unfocus" },
         { "t": "say", "who": "me", "text": "これで 準備は できた。" },
-        { "t": "end" }
+        { "t": "end" },
+        { "t": "panel", "id": "certificate" }
       ]
     }
   ]

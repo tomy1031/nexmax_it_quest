@@ -138,6 +138,7 @@ gh api "repos/tomy1031/nexmax_it_quest/actions/workflows/ci.yml/runs?branch=clau
 | 次に何を作るかを決めるとき             | `docs/design/07_好奇心と日本の生活.md`・`docs/design/19_案件の構成.md`                    |
 | 駅・路線・ねだんなど、日本の事実       | `docs/research/` の該当の文書（確かめた事実と、確かめていない事実を分けてある）           |
 | オフラインの準備・テストのメモ         | `docs/design/35_オフラインの確認.md`                                                      |
+| パソコンの準備（入力・シューティング） | `docs/design/36_パソコンの準備.md`                                                        |
 | 教室での使い方                         | `docs/授業の進め方.md`・`docs/design/24_レクチャーの時間.md`                              |
 
 - **前からある場面や部品を変えるときは、`docs/constraints.md` をその名前で検索する**（例: `grep -n -A4 "券売機" docs/constraints.md`）。

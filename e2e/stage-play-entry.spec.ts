@@ -52,12 +52,12 @@ test("はじめては 地図の 仕事から 直接 開く", async ({ page }) =>
   await page.goto("/stages");
   const start = page.getByTestId("next-stage-shortcut");
   await expect(start).toBeVisible();
-  await expect(start).toHaveAttribute("data-stage", "stage1");
+  await expect(start).toHaveAttribute("data-stage", "junbi");
   await expect(start).toContainText("はじめる");
   expect((await start.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   await start.focus();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/stage\/stage1$/);
+  await expect(page).toHaveURL(/\/stage\/junbi$/);
 });
 
 test("続きに 場面名が あり、復習は 別の ボタン", async ({ page }) => {
