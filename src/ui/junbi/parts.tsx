@@ -34,7 +34,11 @@ export function PcFrame({
     >
       <PanelHead icon="⌨️" title={t(title)}>
         {step !== undefined && of !== undefined && (
-          <span className="flex items-center gap-1.5" data-testid="junbi-step" data-step={step}>
+          <span
+            className="phone:hidden flex items-center gap-1.5"
+            data-testid="junbi-step"
+            data-step={step}
+          >
             {Array.from({ length: of }, (_, i) => (
               <span
                 key={i}
@@ -47,7 +51,7 @@ export function PcFrame({
         {memo && (
           <button
             type="button"
-            className="btn btn-sub min-h-11 px-3 text-sm"
+            className="btn btn-sub phone:min-h-10 min-h-11 px-3 text-sm"
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
             data-testid="junbi-memo-open"
@@ -56,7 +60,7 @@ export function PcFrame({
           </button>
         )}
       </PanelHead>
-      <div className="pretty-scroll low:gap-2 low:py-2 flex min-h-0 flex-1 flex-col items-center gap-4 overflow-y-auto px-4 pt-4 pb-4">
+      <div className="pretty-scroll phone:gap-2.5 phone:px-3 low:gap-1.5 low:py-1.5 flex min-h-0 flex-1 flex-col items-center gap-4 overflow-y-auto px-4 pt-4 pb-4">
         {children}
       </div>
       {open && <RomajiMemo onClose={() => setOpen(false)} />}
@@ -68,7 +72,7 @@ export function PcFrame({
 export function Guide({ text, tone = "plain" }: { text: string; tone?: "plain" | "ok" }) {
   return (
     <p
-      className={`rounded-[1.1rem] px-5 pt-2.5 pb-1.5 text-center text-lg leading-[1.9] font-bold ${tone === "ok" ? "bg-[#d9f3e4] text-[#14523a]" : "bg-[#eef6ff] text-[#23485f]"}`}
+      className={`phone:px-3 phone:text-base phone:leading-[1.8] low:py-0.5 rounded-[1.1rem] px-5 pt-2.5 pb-1.5 text-center text-lg leading-[1.9] font-bold ${tone === "ok" ? "bg-[#d9f3e4] text-[#14523a]" : "bg-[#eef6ff] text-[#23485f]"}`}
       data-testid="junbi-guide"
     >
       <GlossText text={text} />

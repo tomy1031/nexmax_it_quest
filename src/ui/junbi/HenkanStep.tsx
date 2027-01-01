@@ -51,14 +51,14 @@ export function HenkanStep({ onDone }: { onDone: () => void }) {
         <span aria-hidden className="text-cocoa text-2xl font-black">
           →
         </span>
-        <span className="text-ink rounded-[1rem] bg-[#ffeab0] px-4 pt-2 pb-1 text-3xl leading-[1.7] font-black">
+        <span className="text-ink low:text-2xl rounded-[1rem] bg-[#ffeab0] px-4 pt-2 pb-1 text-3xl leading-[1.7] font-black">
           <RubyText text={x.to} />
         </span>
         <span lang="en" className="text-cocoa font-bold">
           {x.en}
         </span>
       </div>
-      <p className="text-lg leading-[1.9] font-bold">
+      <p className="phone:text-base phone:text-center low:hidden text-lg leading-[1.9] font-bold">
         <GlossText text={t("junbi.henkanHow")} />
       </p>
       {miss && <Guide text={t("junbi.henkanAgain")} />}

@@ -46,7 +46,7 @@ export function RomajiInput({
     if (ime) box.current?.focus();
   }, [ime]);
   return (
-    <div className="flex w-full flex-col items-center gap-2.5">
+    <div className="romaji-in flex w-full flex-col items-center gap-2.5">
       {ime ? (
         <input
           ref={box}

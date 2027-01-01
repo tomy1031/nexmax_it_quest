@@ -54,7 +54,7 @@ export function NameStep({ onDone }: { onDone: () => void }) {
       <div className="flex w-full max-w-3xl flex-wrap items-center justify-center gap-4">
         {/* 会社の 名札 */}
         <div className="text-ink flex w-64 flex-col overflow-hidden rounded-[1rem] bg-white shadow-[var(--lift)]">
-          <p className="bg-[#1e80cf] px-4 pt-2 pb-1 text-center text-sm font-extrabold text-white">
+          <p className="low:text-xs low:pt-1.5 low:pb-0.5 bg-[#1e80cf] px-4 pt-2 pb-1 text-center text-sm font-extrabold text-white">
             <RubyText text={t("cert.company")} />
           </p>
           <p
@@ -63,7 +63,7 @@ export function NameStep({ onDone }: { onDone: () => void }) {
           >
             {toKatakana(name) || "　"}
           </p>
-          <p className="text-cocoa min-h-6 pb-1.5 text-center text-sm font-bold">
+          <p className="text-cocoa low:min-h-0 low:pb-0.5 min-h-6 pb-1.5 text-center text-sm font-bold">
             {step === 1 && nick ? `@${nick}` : ""}
           </p>
         </div>

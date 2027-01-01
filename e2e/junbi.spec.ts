@@ -47,7 +47,7 @@ async function walk(page: Page, plan: Plan): Promise<Set<string>> {
   const shot = async (name: string) => {
     if (seen.has(name)) return;
     seen.add(name);
-    await page.screenshot({ path: `${SHOTS}/junbi-${name}.png` });
+    await page.screenshot({ path: `${SHOTS}/junbi-${plan.shoot ? "new" : "old"}-${name}.png` });
   };
   const at = (id: string) => page.getByTestId(id).first();
   const look = () =>

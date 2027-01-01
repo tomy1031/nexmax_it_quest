@@ -86,46 +86,51 @@ export function TypeWordBox({
   const light = guide || stuck;
   return (
     <div
-      className="flex w-full flex-col items-center gap-3"
+      className="low:flex-row low:gap-3 flex w-full flex-col items-center gap-3"
       data-testid="type-word"
       data-kana={kana}
     >
-      {word.en && (
-        <div className="flex flex-col items-center gap-0.5 text-center">
+      <div className="low:flex-1 low:gap-1.5 flex flex-col items-center gap-3">
+        {word.en && (
+          <div className="flex flex-col items-center gap-0.5 text-center">
+            <p
+              className={`text-ink flex items-center gap-3 leading-[1.7] font-black ${compact ? "phone:text-2xl text-3xl" : "phone:text-3xl text-4xl sm:text-5xl"}`}
+            >
+              <span>
+                <RubyText text={word.text} />
+              </span>
+              <SpeakButton text={word.text} variant="icon" localOnly testid="type-speak" />
+            </p>
+            <p lang="en" className="text-cocoa text-base font-bold">
+              {word.en}
+            </p>
+          </div>
+        )}
+        <div
+          key={flash?.ok === false ? `ng${flash.n}` : "ok"}
+          className={`low:pt-1 low:pb-0.5 rounded-[1.2rem] bg-white px-5 pt-2 pb-1.5 text-center shadow-[var(--lift-s)] ${flash?.ok === false ? "type-shake" : ""}`}
+        >
           <p
-            className={`text-ink flex items-center gap-3 leading-[1.7] font-black ${compact ? "text-3xl" : "low:text-3xl text-4xl sm:text-5xl"}`}
+            className="type-kana phone:text-2xl text-3xl leading-snug font-black tracking-wider"
+            lang="ja"
           >
-            <span>
-              <RubyText text={word.text} />
-            </span>
-            <SpeakButton text={word.text} variant="icon" localOnly testid="type-speak" />
+            {[...kana].map((c, i) => (
+              <b key={i} data-done={i < view.kanaDone || undefined}>
+                {c}
+              </b>
+            ))}
           </p>
-          <p lang="en" className="text-cocoa text-base font-bold">
-            {word.en}
+          <p
+            className="type-romaji text-xl font-bold"
+            data-testid="type-raw"
+            data-next={view.next ?? ""}
+          >
+            <span className="text-[#11767a]">{raw}</span>
+            <span className={light ? "text-[#a89c92]" : "text-transparent"}>
+              {light ? view.guide.slice(raw.length) : "_"}
+            </span>
           </p>
         </div>
-      )}
-      <div
-        key={flash?.ok === false ? `ng${flash.n}` : "ok"}
-        className={`rounded-[1.2rem] bg-white px-5 pt-2 pb-1.5 text-center shadow-[var(--lift-s)] ${flash?.ok === false ? "type-shake" : ""}`}
-      >
-        <p className="type-kana text-3xl leading-snug font-black tracking-wider" lang="ja">
-          {[...kana].map((c, i) => (
-            <b key={i} data-done={i < view.kanaDone || undefined}>
-              {c}
-            </b>
-          ))}
-        </p>
-        <p
-          className="type-romaji text-xl font-bold"
-          data-testid="type-raw"
-          data-next={view.next ?? ""}
-        >
-          <span className="text-[#11767a]">{raw}</span>
-          <span className={light ? "text-[#a89c92]" : "text-transparent"}>
-            {light ? view.guide.slice(raw.length) : "_"}
-          </span>
-        </p>
       </div>
       <Keyboard
         next={light ? view.next : null}

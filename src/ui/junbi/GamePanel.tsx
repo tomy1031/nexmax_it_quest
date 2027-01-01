@@ -94,9 +94,9 @@ export function GamePanel({ onDone }: { onDone: () => void }) {
               <RubyText text={t("junbi.pageName")} />
             </span>
           </div>
-          <div className="pretty-scroll low:gap-2 flex min-h-0 flex-col items-center gap-4 overflow-y-auto px-5 pt-4 pb-5">
+          <div className="pretty-scroll phone:gap-2.5 phone:pt-2 phone:px-3.5 phone:pb-3 flex min-h-0 flex-col items-center gap-4 overflow-y-auto px-5 pt-4 pb-5">
             <div className="text-center">
-              <p className="low:text-2xl text-3xl leading-[1.7] font-black text-[#3a3a86]">
+              <p className="phone:text-2xl text-3xl leading-[1.7] font-black text-[#3a3a86]">
                 <RubyText text={t("junbi.gameTitle")} />
               </p>
               <p className="text-base leading-[1.9] font-bold">
@@ -107,7 +107,7 @@ export function GamePanel({ onDone }: { onDone: () => void }) {
               {(["junbi.how1", "junbi.how2", "junbi.how3"] as const).map((k, i) => (
                 <li
                   key={k}
-                  className="rounded-[1.1rem] bg-[#eeecfb] px-4 pt-3 pb-2 text-center text-base leading-[1.9] font-bold"
+                  className="tall:phone:flex tall:phone:items-center tall:phone:gap-3 tall:phone:text-left phone:pt-1.5 phone:pb-1 phone:px-3 phone:leading-[1.75] rounded-[1.1rem] bg-[#eeecfb] px-4 pt-3 pb-2 text-center text-base leading-[1.9] font-bold"
                 >
                   <EmojiPic ch={["⌨️", "💡", "🛡️"][i]!} className="text-3xl" />
                   <span className="block">

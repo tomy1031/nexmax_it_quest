@@ -1558,6 +1558,14 @@ async function main() {
       ["34_26_hanko_osu", "/stage/hanko?fast=1", "inkan", "osu"],
       ["34_27_yubin_inkan", "/stage/hanko?fast=1", "inkan", "yubin"],
 
+      // パソコンの 準備（docs/design/36_パソコンの準備.md）: 箱の カード・あかさたな・例外・変換・名札・メッセージ・ゲームの はじめ
+      ...["kibodo", "check", "kana", "reigai", "henkan", "namae", "chat", "game"].map((m, i) => [
+        `36_0${i + 1}_junbi_${m}`,
+        "/stage/junbi?fast=1&from=j07-game",
+        "junbi",
+        m,
+      ]),
+
       // ページを 見せる（docs/design/26_ページを見せる.md）: AIに 伝える・見せながら 聞く・見くらべる
       ["35_01_miseru_tsutaeru", "/stage/aoba-miseru?fast=1", "miseru", "tsutaeru"],
       ["35_02_miseru_miseru", "/stage/aoba-miseru?fast=1&from=s02-miseru", "miseru", "miseru"],
