@@ -261,6 +261,15 @@ export function buildClassTable(
   });
 }
 
+/** いちばん 最近 だれかが 進めた ステージ（先生の 画面が はじめに 開く 所）。まだ 無ければ null。 */
+export function latestStage(rows: readonly ClassRow[], known: ReadonlySet<string>): string | null {
+  let best: ClassRow | null = null;
+  for (const r of rows)
+    if (r.stage_id && known.has(r.stage_id) && r.updated_at)
+      if (!best?.updated_at || Date.parse(r.updated_at) > Date.parse(best.updated_at)) best = r;
+  return best?.stage_id ?? null;
+}
+
 /** いまの 場面に 入ってから STUCK_MS を こえた 人（長い 順）。 */
 export function stuckStudents(
   rows: readonly ClassRow[],

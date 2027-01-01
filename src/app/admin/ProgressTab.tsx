@@ -7,6 +7,7 @@ import { useClassPhotos, type ProgressLoad } from "@/app/admin/use-class-data";
 import {
   buildClassTable,
   hardWords,
+  latestStage,
   stuckStudents,
   type Cell,
   type ClassRow,
@@ -37,7 +38,13 @@ export function ProgressTab({
   cohort: number;
 }) {
   // RECORD = 半年の 記録（§15。ステージの 代わりに 宿題と テストの 列を 出す）
-  const [stageNo, setStageNo] = useState(1);
+  const [chosen, setChosen] = useState<number | null>(null);
+  // はじめは、学生が いちばん 最近 進めた ステージを 開く（読めた ときに 1回だけ 決める。30秒ごとの 更新では 動かさない）
+  if (chosen === null && load?.state === "ok") {
+    const id = latestStage(load.rows, new Set(ADMIN_STAGES.map((s) => s.id)));
+    setChosen((ADMIN_STAGES.find((s) => s.id === id) ?? ADMIN_STAGES[0]!).no);
+  }
+  const stageNo = chosen ?? ADMIN_STAGES[0]!.no;
   const isRecord = stageNo === RECORD;
   const stage = ADMIN_STAGES.find((s) => s.no === stageNo) ?? ADMIN_STAGES[0]!;
 
@@ -65,7 +72,7 @@ export function ProgressTab({
         <Picker
           label={t("admin.classStage")}
           value={String(stageNo)}
-          onChange={(v) => setStageNo(Number(v))}
+          onChange={(v) => setChosen(Number(v))}
           options={[
             ...ADMIN_STAGES.map((s) => ({
               value: String(s.no),
