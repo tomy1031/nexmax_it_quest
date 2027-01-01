@@ -46,7 +46,7 @@ export function RomajiInput({
     if (ime) box.current?.focus();
   }, [ime]);
   return (
-    <div className="flex w-full flex-col items-center gap-3">
+    <div className="flex w-full flex-col items-center gap-2.5">
       {ime ? (
         <input
           ref={box}
@@ -137,7 +137,7 @@ function AppInput({
   return (
     <>
       <div
-        className="text-ink flex min-h-16 w-full max-w-xl items-center justify-center rounded-[18px] border-4 border-[#f2b632] bg-white px-4 pt-2 pb-1 text-3xl font-black"
+        className="text-ink flex min-h-14 w-full max-w-xl items-center justify-center rounded-[18px] border-4 border-[#f2b632] bg-white px-4 pt-1.5 pb-0.5 text-3xl font-black"
         data-testid={testid}
         data-value={value}
         data-raw={raw}
@@ -152,19 +152,24 @@ function AppInput({
         )}
         <span aria-hidden className="ml-0.5 h-8 w-0.5 bg-[#11767a]" />
       </div>
-      {list.length > 1 && (
-        <ul className="flex flex-wrap justify-center gap-2" data-testid="junbi-candidates">
-          {list.map((c, i) => (
-            <li
-              key={c}
-              className={`rounded-[0.8rem] px-3 pt-1.5 pb-1 text-lg font-bold ${i === pick ? "bg-[#11767a] text-white" : "text-ink bg-white"}`}
-            >
-              {c}
-            </li>
-          ))}
-        </ul>
-      )}
-      <Keyboard next={next?.(raw, pick !== null) ?? null} onKey={press} flash={flash} extra />
+      {/* 候補の 段は いつも 場所を 取って おく（出た とき 下の ボタンが 動かない） */}
+      <div className="-my-1 flex min-h-9 items-center">
+        {list.length > 1 && (
+          <ul className="flex flex-wrap justify-center gap-2" data-testid="junbi-candidates">
+            {list.map((c, i) => (
+              <li
+                key={c}
+                className={`rounded-[0.8rem] px-3 pt-1.5 pb-1 text-lg font-bold ${i === pick ? "bg-[#11767a] text-white" : "text-ink bg-white"}`}
+              >
+                {c}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div className="kb-low">
+        <Keyboard next={next?.(raw, pick !== null) ?? null} onKey={press} flash={flash} extra />
+      </div>
     </>
   );
 }

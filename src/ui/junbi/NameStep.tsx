@@ -1,3 +1,4 @@
+import { useJunbi } from "@/lib/junbi/store";
 import { useState } from "react";
 import { playSfx } from "@/lib/audio";
 import { isKatakanaName, useGame } from "@/lib/store";
@@ -14,6 +15,7 @@ const toKatakana = (s: string) =>
 export function NameStep({ onDone }: { onDone: () => void }) {
   const profile = useGame((s) => s.profile);
   const setProfile = useGame((s) => s.setProfile);
+  const ime = useJunbi((s) => s.ime);
   const [step, setStep] = useState<0 | 1>(0);
   const [name, setName] = useState(profile.name);
   const [nick, setNick] = useState(profile.nickname);
@@ -73,7 +75,9 @@ export function NameStep({ onDone }: { onDone: () => void }) {
                   ? "junbi.nameBad"
                   : "junbi.nickBad"
                 : step === 0
-                  ? "junbi.nameHow"
+                  ? ime
+                    ? "junbi.nameHow"
+                    : "junbi.nameHowApp"
                   : "junbi.nickHow",
             )}
           />

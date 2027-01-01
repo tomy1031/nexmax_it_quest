@@ -5319,6 +5319,7 @@
     "junbi.toIme": "この パソコンの 日本語の 入力を 使う",
     "junbi.nameTitle": "名札を 作る",
     "junbi.nameHow": "名前を カタカナで 入れましょう。2つの 名前の 間は スペースです。",
+    "junbi.nameHowApp": "名前を 1つ 打って、スペース → Enterで 決めます。次の 名前の 前に、もう一度 スペースを 押します。",
     "junbi.nameBad": "カタカナだけで 入れて ください。例：ソク ピセット",
     "junbi.nameOk": "この 名前で 名札を 作る",
     "junbi.nickHow": "次は、チャットで 使う 短い 名前です。",

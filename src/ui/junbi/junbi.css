@@ -12,6 +12,12 @@
   touch-action: manipulation;
   user-select: none;
 }
+/* スペースと Enter の 段も 出す ときは 低く する（次の ボタンが 画面に 入る） */
+.kb-low .kb {
+  --k: clamp(1.7rem, min(4.1vw, 4.7vh), 3.1rem);
+  gap: 0.28rem;
+  padding: 0.5rem 0.8rem 0.6rem;
+}
 .kb-row {
   display: flex;
   gap: 0.34rem;
@@ -174,6 +180,8 @@
     padding: 0.4rem 0.7rem 0.5rem;
     opacity: 0.94;
   }
+}
+@media (min-width: 740px) and (orientation: landscape) {
   /* ボタンは 左の すみ（まん中の 船を かくさない） */
   .sg-side {
     position: absolute;
@@ -292,5 +300,23 @@
   }
   .sg-wave i {
     height: 60%;
+  }
+}
+
+/* iPad など、指で 打つ 画面では キーを 大きく する */
+@media (pointer: coarse) and (min-width: 740px) and (min-height: 600px) {
+  .kb {
+    --k: clamp(2.2rem, min(7.2vw, 6.2vh), 4rem);
+  }
+}
+/* スマホの 横向き: 絵と キーを 少し 小さく */
+@media (max-height: 480px) {
+  .sg-pop > * {
+    zoom: 0.62;
+  }
+  .sg-keys .kb {
+    --k: clamp(1.7rem, 9.4vh, 2.6rem);
+    padding: 0.35rem 0.6rem 0.45rem;
+    gap: 0.25rem;
   }
 }

@@ -125,7 +125,10 @@ export default function GamePlay({
           break;
         case "hit": {
           const { x, y } = place(e.rock);
-          const at = { x, y: Math.max(190, y) };
+          // まん中の 岩の 絵は、少し 右に 出す（連続の 数と、次の 言葉を かくさない）
+          const wide = box.clientWidth;
+          const mid = wide > 700 && Math.abs(x - wide / 2) < 120;
+          const at = { x: mid ? x + 150 : x, y: Math.max(box.clientHeight < 480 ? 130 : 190, y) };
           view?.fire(e.rock.uid, e.combo, e.last);
           snd.fire(e.combo);
           snd.setHeat(e.combo);
