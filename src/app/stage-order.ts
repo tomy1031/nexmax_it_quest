@@ -460,7 +460,14 @@ export function classOpenAreas(openUntil: Readonly<Record<string, string>> | nul
 
 /** 保存の データの 形（useGame の stages の 1つ分。使う 所だけ）。 */
 export type SavedStage =
-  | { cleared?: boolean; section?: string; clearedAt?: string; nonGatingExperience?: true }
+  | {
+      cleared?: boolean;
+      section?: string;
+      /** 終えた 場面。 */
+      done?: readonly string[];
+      clearedAt?: string;
+      nonGatingExperience?: true;
+    }
   | undefined;
 export type SavedStages = Readonly<Record<string, SavedStage>>;
 
