@@ -150,6 +150,8 @@ async function walk(page: Page, plan: Plan): Promise<Set<string>> {
       case "junbi-game-start":
         await shot("game-start");
         await at(plan.shoot ? "junbi-game-go" : "junbi-game-skip").click();
+        // スタートの あと、船が 飛んで いってから ゲームに かわる
+        await expect(at("junbi-game-start")).toHaveCount(0);
         break;
       case "junbi-game":
         if (now.ask) {

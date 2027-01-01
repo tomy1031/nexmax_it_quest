@@ -218,7 +218,9 @@ export class TypingGame {
     this.gap -= dt;
     this.sinceHit += dt;
     if (this.gap <= 0 && !this.choices) this.spawn();
-    if (this.rocks.length === 0 && this.queue.length === 0) this.nextLevel();
+    // さいごの 岩の 意味を 見せて から、つぎの 段へ（大きい 岩の あとは すぐ おわる）
+    if (!this.rocks.length && !this.queue.length && (this.bossLevel || this.sinceHit >= CLEAR_MS))
+      this.nextLevel();
   }
 
   private nextLevel(): void {

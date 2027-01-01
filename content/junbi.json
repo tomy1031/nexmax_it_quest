@@ -185,7 +185,9 @@
       "id": "nn",
       "title": "「ん」は n を 2回",
       "rule": "「ん」は nn です。n が 1つだと、「な」や「に」に なる ことが あります。",
-      "demo": ["ん"],
+      "demo": [
+        "ん"
+      ],
       "words": [
         {
           "text": "すみません",
@@ -197,7 +199,13 @@
       "id": "daku",
       "title": "点と 丸",
       "rule": "か → が は g、さ → ざ は z、た → だ は d、は → ば は b、ぱ は p。「じ」は ji でも zi でも 正しいです。",
-      "demo": ["が", "ざ", "だ", "ば", "ぱ"],
+      "demo": [
+        "が",
+        "ざ",
+        "だ",
+        "ば",
+        "ぱ"
+      ],
       "words": [
         {
           "text": "電話",
@@ -213,7 +221,12 @@
       "id": "yoon",
       "title": "小さい「ゃ ゅ ょ」",
       "rule": "しゃ は s → h → a、きゃ は k → y → a の 順に 打ちます。",
-      "demo": ["しゃ", "しゅ", "しょ", "きょ"],
+      "demo": [
+        "しゃ",
+        "しゅ",
+        "しょ",
+        "きょ"
+      ],
       "words": [
         {
           "text": "会社",
@@ -229,7 +242,11 @@
       "id": "tsu",
       "title": "小さい「っ」",
       "rule": "次の 字の はじめを 2回 打ちます。「った」は tta です。",
-      "demo": ["った", "っと", "っき"],
+      "demo": [
+        "った",
+        "っと",
+        "っき"
+      ],
       "words": [
         {
           "text": "出勤",
@@ -245,7 +262,9 @@
       "id": "bou",
       "title": "のばす「ー」",
       "rule": "「ー」は、0 の 右の キー（-）です。カタカナの 言葉で 使います。",
-      "demo": ["ー"],
+      "demo": [
+        "ー"
+      ],
       "words": [
         {
           "text": "サーバー",
@@ -261,7 +280,11 @@
       "id": "gairai",
       "title": "カタカナの 言葉の 小さい 字",
       "rule": "ファ は fa、ティ は thi です。外国から 来た 言葉で 使います。",
-      "demo": ["ファ", "フィ", "ティ"],
+      "demo": [
+        "ファ",
+        "フィ",
+        "ティ"
+      ],
       "words": [
         {
           "text": "ファイル",
@@ -278,19 +301,27 @@
     {
       "kana": "かいしゃ",
       "to": "会社",
-      "others": ["かいしゃ", "カイシャ"],
+      "others": [
+        "かいしゃ",
+        "カイシャ"
+      ],
       "en": "company"
     },
     {
       "kana": "でんわ",
       "to": "電話",
-      "others": ["でんわ", "デンワ"],
+      "others": [
+        "でんわ",
+        "デンワ"
+      ],
       "en": "phone call"
     },
     {
       "kana": "さーばー",
       "to": "サーバー",
-      "others": ["さーばー"],
+      "others": [
+        "さーばー"
+      ],
       "en": "server"
     }
   ],
@@ -486,27 +517,73 @@
         "en": "project",
         "icon": "📁",
         "img": "project.webp"
+      },
+      "akaunto": {
+        "word": "アカウント",
+        "en": "account",
+        "icon": "👤"
+      },
+      "messeeji": {
+        "word": "メッセージ",
+        "en": "message",
+        "icon": "💬"
+      },
+      "puroguramingu": {
+        "word": "プログラミング",
+        "en": "programming",
+        "icon": "💻"
       }
     },
     "levels": [
       {
         "title": "1. はじめの 岩",
-        "words": ["meru", "deeta", "netto", "bug", "test"],
+        "words": [
+          "meru",
+          "deeta",
+          "netto",
+          "bug",
+          "test"
+        ],
         "rocks": 1
       },
       {
         "title": "2. 岩が 増えます",
-        "words": ["saabaa", "fairu", "error", "apuri", "login", "peeji", "link"],
+        "words": [
+          "apuri",
+          "link",
+          "fairu",
+          "login",
+          "saabaa",
+          "kurikku",
+          "shisutemu"
+        ],
         "rocks": 2
       },
       {
-        "title": "3. 音だけの 岩も あります",
-        "words": ["password", "kurikku", "shisutemu", "code", "botan", "apuri", "deeta", "link"],
+        "title": "3. 長い 言葉と 音だけの 岩",
+        "words": [
+          "ticket",
+          "comment",
+          "password",
+          "akaunto",
+          "messeeji",
+          "puroguramu",
+          "code",
+          "fairu"
+        ],
         "rocks": 3,
-        "listen": ["code", "deeta"]
+        "listen": [
+          "code",
+          "fairu"
+        ]
       }
     ],
-    "boss": ["appudeeto", "sekyuriti", "pull-request", "puroguramu"],
+    "boss": [
+      "sekyuriti",
+      "appudeeto",
+      "puroguramingu",
+      "pull-request"
+    ],
     "records": [
       {
         "who": "okuda",
@@ -526,10 +603,36 @@
       }
     ],
     "near": [
-      ["bug", "error"],
-      ["puroguramu", "code", "apuri", "shisutemu"],
-      ["netto", "peeji", "link"],
-      ["fairu", "deeta"]
+      [
+        "bug",
+        "error"
+      ],
+      [
+        "puroguramu",
+        "code",
+        "apuri",
+        "shisutemu",
+        "puroguramingu"
+      ],
+      [
+        "netto",
+        "peeji",
+        "link"
+      ],
+      [
+        "fairu",
+        "deeta"
+      ],
+      [
+        "messeeji",
+        "comment",
+        "memo",
+        "meru"
+      ],
+      [
+        "akaunto",
+        "login"
+      ]
     ]
   }
 }

@@ -91,6 +91,12 @@ export class GameSound {
       this.note(523 * up * k, 0.06 + i * 0.05, 0.3, "triangle", 0.06),
     );
   }
+  /** 出発（低い 所から 上がる 音）。 */
+  launch(): void {
+    this.note(110, 0, 0.8, "sawtooth", 0.05, this.out, 880);
+    this.noise(0.9, 300, 3600, 0.2);
+    [523, 784, 1047].forEach((f, i) => this.note(f, i * 0.08, 0.35, "triangle", 0.08));
+  }
   soft(): void {
     this.note(392, 0, 0.16, "sine", 0.07);
     this.note(330, 0.12, 0.24, "sine", 0.07);
