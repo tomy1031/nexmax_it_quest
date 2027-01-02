@@ -474,6 +474,86 @@ test("準備を 続けながら ほかの 画面へ 進めて、ネットが 切
   await expect(page.getByTestId("prepare-note")).toHaveCount(0);
 });
 
+test("端末の 記録が 読めなく なっても・消えても、入れた 分は 取り直さない", async ({ page }) => {
+  test.setTimeout(6 * 60_000);
+  // iPad の まね: 別の アプリから もどると、開いて いた IndexedDB が 使えなく なる ことが ある
+  await page.addInitScript(() => {
+    const w = window as unknown as { __cutDb: () => void };
+    const old = new WeakSet<IDBDatabase>();
+    const seen = new Set<IDBDatabase>();
+    const real = IDBDatabase.prototype.transaction;
+    IDBDatabase.prototype.transaction = function (...args) {
+      if (old.has(this)) throw new DOMException("Connection lost", "UnknownError");
+      seen.add(this);
+      return real.apply(this, args);
+    };
+    w.__cutDb = () => seen.forEach((x) => old.add(x));
+  });
+  await login(page, true);
+  await page.goto(`${HOME}admin/offline`);
+  const bar = page.getByTestId("offline-working");
+  const pct = async () => Number(/(\d+)%/.exec(await bar.innerText())?.[1] ?? 0);
+  const times = () => {
+    const n = new Map<string, number>();
+    for (const x of server!.asked.filter((x) => x.includes("/audio/") && x.endsWith(".mp3")))
+      n.set(x, (n.get(x) ?? 0) + 1);
+    return [...n.values()].filter((x) => x > 1).length;
+  };
+  const cut = async () => {
+    const asked = server!.asked;
+    await server!.stop();
+    await expect(bar).toHaveAttribute("data-step", "waiting", { timeout: 60_000 });
+    server = await startOfflineServer({ dir, port: PORT, base: BASE });
+    server.asked.push(...asked);
+    server.slow.ms = 15;
+    await page.evaluate(() => window.dispatchEvent(new Event("online")));
+    await expect(bar).toHaveAttribute("data-step", "working", { timeout: 30_000 });
+  };
+  server!.slow.ms = 15;
+  await page.getByTestId("offline-start").click();
+  await expect.poll(pct, { timeout: 90_000 }).toBeGreaterThan(20);
+  await page.evaluate(() => (window as unknown as { __cutDb: () => void }).__cutDb());
+  const before = await pct();
+  await cut();
+  await expect.poll(pct, { timeout: 30_000 }).toBeGreaterThanOrEqual(before);
+  await expect.poll(pct, { timeout: 60_000 }).toBeGreaterThan(before + 5);
+  // とちゅうで 切れた 物（同時に 8つ）だけは、もう一度 取る
+  expect(times()).toBeLessThan(20);
+
+  // 大きい 物は 分けて 取り、入った 分は 2回 取らない
+  const range = server!.ranges.filter((x) => x.includes("opening.mp4"));
+  expect(new Set(range).size).toBe(range.length);
+
+  // 進み具合の 記録だけが 消えて、読み直した とき
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((ok, ng) => {
+      const r = indexedDB.open("nexmax-it-quest-test", 1);
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => ng(r.error);
+    });
+    const tx = db.transaction("state", "readwrite");
+    tx.objectStore("state").clear();
+    await new Promise((ok) => (tx.oncomplete = ok));
+    db.close();
+    // 2027-01-02 より 前の 版で 入れた 物には、中身の しるしが 書いて いない
+    const cache = await caches.open("nexmax-offline-v1");
+    for (const r of (await cache.keys()).slice(0, 1500)) {
+      const old = (await cache.match(r))!;
+      const type = old.headers.get("content-type")!;
+      await cache.put(
+        r,
+        new Response(await old.arrayBuffer(), { headers: { "Content-Type": type } }),
+      );
+    }
+    localStorage.removeItem("nexmax-it-quest:offline-got");
+  });
+  await page.reload();
+  await expect.poll(pct, { timeout: 60_000 }).toBeGreaterThanOrEqual(before);
+  server!.slow.ms = 0;
+  await expect(page.getByTestId("offline-ready")).toBeVisible({ timeout: 180_000 });
+  expect(times()).toBeLessThan(40);
+});
+
 test("「止める」を 押したら、読み直しても 自分では 始めない", async ({ page }) => {
   test.setTimeout(3 * 60_000);
   await login(page, true);
