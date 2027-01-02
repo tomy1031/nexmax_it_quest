@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createServer, type Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { startOfflineServer } from "../scripts/offline_fixture_server.mjs";
 import { fixtureMemos } from "../scripts/playwright_fixture_api.mjs";
 import { fixtureAuthPath, fixtureSession } from "../scripts/playwright_auth_fixture.mjs";
@@ -96,6 +96,63 @@ const menu = async (page: Page, id: string) => {
   await page.getByTestId("tmemo-menu").click();
   await page.getByTestId(id).click();
 };
+
+/** にせの Gemini Live。answer が null の 間は つながらない（回数の 決まりが きびしい ふつうの Gemini は 使わない）。 */
+async function fakeGemini(context: BrowserContext) {
+  const got = {
+    /** 文字に する Live の 代わりに、会話の Live を 使う。 */
+    noWriter: false,
+    closed: false,
+    answers: [] as string[],
+    /** つないだ モデルと、わたした 声の 長さ（秒）。 */
+    used: [] as { model: string; seconds: number; terms: string[] }[],
+    other: 0,
+  };
+  await context.route("https://generativelanguage.googleapis.com/**", (r) => {
+    if (r.request().url().includes("auth_tokens"))
+      return r.fulfill({ json: { name: "auth_tokens/x" } });
+    got.other += 1;
+    return r.fulfill({ status: 429, json: {} });
+  });
+  await context.routeWebSocket(/generativelanguage/, (ws) => {
+    const say = (serverContent: object) => ws.send(JSON.stringify({ serverContent }));
+    let me: (typeof got.used)[number] | null = null;
+    let words = ["", ""];
+    ws.onMessage((raw) => {
+      const m = JSON.parse(String(raw)) as {
+        setup?: {
+          model: string;
+          inputAudioTranscription?: { customVocabulary?: string[] };
+        };
+        realtimeInput?: { audio?: { data: string }; activityEnd?: unknown };
+      };
+      if (m.setup) {
+        const writer = m.setup.model.includes("transcribe");
+        if (got.closed || (writer && got.noWriter)) {
+          void ws.close({ code: 1008 });
+          return;
+        }
+        const terms = m.setup.inputAudioTranscription?.customVocabulary ?? [];
+        got.used.push((me = { model: m.setup.model, seconds: 0, terms }));
+        words = (got.answers.shift() ?? "|").split("|");
+        ws.send(JSON.stringify({ setupComplete: {} }));
+      }
+      if (!me) return;
+      const audio = m.realtimeInput?.audio;
+      if (audio) {
+        const before = me.seconds;
+        me.seconds += Buffer.from(audio.data, "base64").length / 32_000;
+        if (before < 0.3 && me.seconds >= 0.3)
+          say({ interimInputTranscription: { text: words[0] } });
+      }
+      if (m.realtimeInput?.activityEnd) {
+        if (words.join("")) say({ inputTranscription: { text: words.join("") } });
+        say({ turnComplete: true });
+      }
+    });
+  });
+  return got;
+}
 
 test("準備した 管理者の 端末は、ネットが 無くても 開けて、遊びながら メモが 残る", async ({
   page,
@@ -241,41 +298,30 @@ test("準備した 管理者の 端末は、ネットが 無くても 開けて�
     s.state.geminiKey = "test-key";
     localStorage.setItem(key, JSON.stringify(s));
   });
-  // にせの Gemini: 1つ目は こんで いる、2つ目は 読める
-  const sent: { text: string; wav: string }[] = [];
-  let busy = true;
-  await context.route("https://generativelanguage.googleapis.com/**", async (route) => {
-    const body = route.request().postDataJSON() as {
-      contents: { parts: { text?: string; inlineData?: { data: string } }[] }[];
-    };
-    const [info, voice] = body.contents[0]!.parts;
-    if (busy) {
-      await route.fulfill({ status: 503, json: {} });
-      return;
-    }
-    sent.push({ text: info!.text!, wav: voice!.inlineData!.data });
-    const heard = ["字が 小さいです。（聞き取れない）", "ここは 分かりにくいです。"][
-      sent.length - 1
-    ];
-    await route.fulfill({
-      json: { candidates: [{ content: { parts: [{ text: JSON.stringify({ heard }) }] } }] },
-    });
-  });
+  // はじめは Gemini に つながらない
+  const gemini = await fakeGemini(context);
+  gemini.closed = true;
   await p.goto(`${HOME}admin/offline`);
   await expect(p.getByTestId("offline-start").or(p.getByTestId("offline-remove"))).toBeVisible({
     timeout: 90_000,
   });
   await expect(cards).toHaveCount(3);
-  // こんで いても、まとめる ことは できる。もう一度 押すと、残りだけ やり直す
+  // つながらなくても、まとめる ことは できる。もう一度 押すと、残りだけ やり直す
   await save();
   await expect(p.getByTestId("offline-message")).toBeVisible();
-  busy = false;
+  gemini.closed = false;
+  gemini.answers.push("字が|小さいです。", "ここは|分かりにくいです。");
   const second = await save();
   await expect(p.getByTestId("offline-message")).toHaveCount(0);
-  expect(sent).toHaveLength(2);
-  for (const x of sent) expect(atob(x.wav.slice(0, 16)).startsWith("RIFF")).toBe(true);
-  expect(second).toContain("字が 小さいです。（聞き取れない）");
-  expect(second).toContain("ここは 分かりにくいです。");
+  expect(gemini.used).toHaveLength(2);
+  for (const x of gemini.used) {
+    expect(x.model).toContain("gemini-transcribe-live-1");
+    expect(x.seconds).toBeGreaterThan(0.5);
+    expect(x.terms.length).toBeGreaterThan(0);
+  }
+  expect(gemini.other).toBe(0);
+  expect(second).toContain("字が小さいです。");
+  expect(second).toContain("ここは分かりにくいです。");
   // 聞き直して、文字を 直せる
   const heard = cards.filter({ hasText: "1." }).last().getByTestId("memo-heard");
   await heard.fill("字が 小さいです。右の ボタンです。");
@@ -283,7 +329,7 @@ test("準備した 管理者の 端末は、ネットが 無くても 開けて�
   const third = await save();
   expect(third).toContain("右の ボタンです。");
   // もう 文字に した 声は 送らない
-  expect(sent).toHaveLength(2);
+  expect(gemini.used).toHaveLength(2);
 });
 
 test("機内の Wi-Fi の ように 返事が 来ない 所でも、2回目からは 待たずに 開く。字の メモと 場面の 一覧が 使える", async ({
@@ -627,44 +673,12 @@ test("ネットが あれば 話しながら 文字に なり、無ければ つ
   }
   const rows = new Map<string, Row>();
   fixtureMemos.rows = rows;
-  // にせの Gemini Live: 声が 届いて いれば、話し おわった あとに 文字を 返す
-  let sounds = 0;
-  await context.route("**/v1beta/auth_tokens*", (r) =>
-    r.fulfill({ json: { name: "auth_tokens/x" } }),
+  const gemini = await fakeGemini(context);
+  gemini.answers.push(
+    "この ボタンは|小さいです。",
+    "機内で|話した文です。",
+    "この ボタンは|小さいです。",
   );
-  await context.routeWebSocket(/generativelanguage/, (ws) => {
-    ws.onMessage((raw) => {
-      const m = JSON.parse(String(raw)) as {
-        setup?: unknown;
-        realtimeInput?: { audio?: unknown; activityEnd?: unknown };
-      };
-      if (m.setup) ws.send(JSON.stringify({ setupComplete: {} }));
-      if (m.realtimeInput?.audio) {
-        sounds += 1;
-        if (sounds === 3)
-          ws.send(
-            JSON.stringify({ serverContent: { inputTranscription: { text: "この ボタンは" } } }),
-          );
-      }
-      if (m.realtimeInput?.activityEnd) {
-        ws.send(
-          JSON.stringify({ serverContent: { inputTranscription: { text: " 小さいです。" } } }),
-        );
-        ws.send(JSON.stringify({ serverContent: { turnComplete: true } }));
-      }
-    });
-  });
-  let wrote = 0;
-  await context.route("**/models/*:generateContent*", (r) => {
-    wrote += 1;
-    return r.fulfill({
-      json: {
-        candidates: [
-          { content: { parts: [{ text: JSON.stringify({ heard: "機内で 話した 文です。" }) }] } },
-        ],
-      },
-    });
-  });
 
   await login(page, true);
   await page.evaluate(() => {
@@ -693,7 +707,6 @@ test("ネットが あれば 話しながら 文字に なり、無ければ つ
     .poll(() => list()[0]?.memo.heard, { timeout: 30_000 })
     .toBe("このボタンは小さいです。");
   await expect.poll(() => list()[0]?.shots?.length, { timeout: 30_000 }).toBe(1);
-  expect(wrote).toBe(0);
 
   // 2. ネットが 無い: 同じ 押し方で 残る。つながったら、何も 押さなくても 文字に なって 送られる
   await expect(page.getByTestId("tmemo-saved")).toBeHidden({ timeout: 15_000 });
@@ -708,15 +721,16 @@ test("ネットが あれば 話しながら 文字に なり、無ければ つ
   await context.setOffline(false);
   await expect
     .poll(() => list().map((r) => r.memo.heard), { timeout: 60_000 })
-    .toContain("機内で 話した 文です。");
-  expect(wrote).toBe(1);
+    .toContain("機内で話した文です。");
+  expect(gemini.used).toHaveLength(2);
 
   // 3. 窓の 中でも 話して 書ける。すぐ 直せる
   await page.getByTestId("tmemo-menu").click();
   await page.getByTestId("tmemo-type").click();
   const area = page.getByTestId("tmemo-text");
   await area.fill("ここ。");
-  sounds = 0;
+  // 文字に する Live に つながらない ときは、会話と 同じ Live で できる
+  gemini.noWriter = true;
   await page.getByTestId("tmemo-talk").click();
   await expect(area).toHaveValue("ここ。 このボタンは", { timeout: 30_000 });
   await page.screenshot({ path: "e2e-screens/offline-memo-talk.png" });
@@ -729,6 +743,34 @@ test("ネットが あれば 話しながら 文字に なり、無ければ つ
   await expect
     .poll(() => list().map((r) => r.memo.note), { timeout: 30_000 })
     .toContain("ここの 字が 小さいです。");
+
+  expect(gemini.used.at(-1)!.model).not.toContain("transcribe");
+  expect(gemini.other).toBe(0);
+
+  // 一覧は いまの 画面の 上に 出る（場面は そのまま。直す・絵を 見る・しまう が できる）
+  const url = page.url();
+  await page.getByTestId("tmemo-menu").click();
+  await page.getByTestId("tmemo-list").click();
+  const pane = page.getByTestId("tmemo-listing");
+  await expect(pane.getByTestId("memo-card")).toHaveCount(3);
+  await pane.getByTestId("memo-card").last().scrollIntoViewIfNeeded();
+  await pane.getByTestId("memo-card").last().getByTestId("memo-shot").first().click();
+  await expect(page.getByTestId("memo-big")).toBeVisible();
+  await page.getByTestId("memo-big").click();
+  await expect(page.getByTestId("memo-big")).toHaveCount(0);
+  // いちばん 下まで 送っても「とじる」は 見えて いる
+  await expect(page.getByTestId("tmemo-listing-close")).toBeInViewport();
+  await expect(pane.getByTestId("offline-export")).toHaveCount(0);
+  await pane.getByTestId("memo-card").first().scrollIntoViewIfNeeded();
+  await expect(pane.getByTestId("memo-card").first()).toHaveAttribute("data-shots", "1", {
+    timeout: 20_000,
+  });
+  await page.screenshot({ path: "e2e-screens/offline-memo-pane.png" });
+  await page.getByTestId("tmemo-listing-close").click();
+  await expect(pane).toHaveCount(0);
+  expect(page.url()).toBe(url);
+  await expect(page.getByTestId("world")).toBeVisible();
+  expect(context.pages()).toHaveLength(1);
 
   // 4. 直した 人が「終わった」に すると、一覧から かくれる
   const first = list()[0]!;

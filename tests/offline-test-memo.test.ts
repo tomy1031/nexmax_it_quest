@@ -1,4 +1,4 @@
-import { joinHeard } from "@/lib/ai/live-hear";
+import { joinHeard, termsOf } from "@/lib/ai/live-hear";
 import { planSync, rowOf } from "@/lib/test-memo/sync";
 import { dictationHint } from "@/lib/test-memo/dictation";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -12,7 +12,6 @@ import { findById, pickTexts } from "@/lib/test-memo/inside";
 import { withCopies, type Memo, type MemoState } from "@/lib/test-memo/memo";
 import { rangeHas } from "@/lib/test-memo/picture";
 import { nextSection, skipTarget } from "@/lib/test-memo/skip";
-import { readTranscript } from "@/lib/test-memo/transcribe";
 import { crc32, makeZip } from "@/lib/test-memo/zip";
 import { canAskAi, logAi, testMode, useAiLog } from "@/lib/test-mode";
 import { waits } from "@/stages/play-store";
@@ -146,10 +145,14 @@ describe("まとめた 文", () => {
   });
 });
 
-it("文字に した 答えは、話した 文だけを 読む。形が ちがえば 使わない", () => {
-  expect(readTranscript("x")).toBeNull();
-  expect(readTranscript('{"heard":1}')).toBeNull();
-  expect(readTranscript('{"heard":" はい ","summary":"x"}')).toBe("はい");
+it("聞き取りを 助ける 言葉は、画面の カタカナ・漢字・英数字から 1回ずつ 取る", () => {
+  expect(termsOf("高橋さん、チケットを 見て。 チケット / Gemini は 朝礼の あと")).toEqual([
+    "高橋",
+    "チケット",
+    "Gemini",
+    "朝礼",
+  ]);
+  expect(termsOf("")).toEqual([]);
 });
 
 it("使った 字の 形だけを 絵に 入れる", () => {

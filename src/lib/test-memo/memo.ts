@@ -82,8 +82,6 @@ export interface Memo {
 export type MemoState = "todo" | "done" | "gone";
 export const stateOf = (m: Memo): MemoState => m.state ?? "todo";
 export const revOf = (m: Memo): number => m.rev ?? m.at;
-/** 1つの 文に する（ことばの ボタンと 書いた 文・声を 文字に した 物）。 */
-export const wordsOf = (m: Memo) => [m.note, m.heard].filter(Boolean).join(" ");
 /** いま 録音して いる・書いて いる メモ（まだ 送らない）。 */
 export const busyMemos = new Set<string>();
 

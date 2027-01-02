@@ -95,11 +95,25 @@ export async function rowOf(m: Memo, shots: readonly Blob[]) {
   };
 }
 
-/** 声を 順に 文字に する。とちゅうで 止まっても、つぎは 残りだけ。だめだった わけを 返す。 */
-export async function writeVoices(
+type Step = (n: number, total: number) => void;
+const steps = new Set<Step>();
+let writing: Promise<unknown> = Promise.resolve();
+
+/**
+ * 声を 順に 文字に する。とちゅうで 止まっても、つぎは 残りだけ。だめだった わけを 返す。
+ * うしろで 進んで いる ときに「まとめる」を 押しても、同じ 声を 2回 送らない（先の 分を 待って、残りだけ やる）。
+ */
+export function writeVoices(
   alive: () => boolean,
-  onStep?: (n: number, total: number) => void,
+  onStep?: Step,
 ): Promise<TranscribeError["reason"] | null> {
+  if (onStep) steps.add(onStep);
+  const mine = writing.then(() => writeRest(alive));
+  writing = mine.catch(() => undefined);
+  return mine.finally(() => onStep && steps.delete(onStep));
+}
+
+async function writeRest(alive: () => boolean): Promise<TranscribeError["reason"] | null> {
   const waiting = useMemos
     .getState()
     .list.filter(
@@ -107,23 +121,29 @@ export async function writeVoices(
         m.audioType && !m.heard && !m.unreadable && stateOf(m) === "todo" && !busyMemos.has(m.id),
     );
   let bad: TranscribeError["reason"] | null = null;
-  let busy = 0;
-  for (const [i, m] of waiting.entries()) {
-    if (!alive()) return bad;
-    onStep?.(i + 1, waiting.length);
-    try {
-      const voice = await memoVoice(m);
-      if (!voice) continue;
-      const heard = await transcribe(useSettings.getState().geminiKey, m, voice);
-      // 何も 話して いない 録音は、もう 一度 送らない
-      await patchMemo(m.id, { heard: heard || t("offline.silent") });
-    } catch (e) {
-      bad = e instanceof TranscribeError ? e.reason : "network";
-      if (bad === "audio") await patchMemo(m.id, { unreadable: true });
-      // 1つだけの 失敗（読めない・こんで いる）は とばす。キーや ネットなら、続けても だめなので 止める
-      else if (bad !== "busy" || (busy += 1) > 1) break;
+  let over = false;
+  let next = 0;
+  const work = async () => {
+    while (!over && alive() && next < waiting.length) {
+      const m = waiting[next]!;
+      next += 1;
+      for (const f of steps) f(next, waiting.length);
+      try {
+        const voice = await memoVoice(m);
+        if (!voice) continue;
+        const heard = await transcribe(useSettings.getState().geminiKey, m, voice, alive);
+        // 待って いる 間に 自分で 書いた 文は、上書きしない。何も 話して いない 録音は、もう 一度 送らない
+        await patchMemo(m.id, (x) => (x.heard ? {} : { heard: heard || t("offline.silent") }));
+      } catch (e) {
+        bad = e instanceof TranscribeError ? e.reason : "network";
+        // 1つだけの 失敗（読めない 録音）は とばす。キーや ネットなら、続けても だめなので 止める
+        if (bad === "audio") await patchMemo(m.id, { unreadable: true });
+        else over = true;
+      }
     }
-  }
+  };
+  // 話す 速さで 送るので、2つずつ 進める
+  await Promise.all([work(), work()]);
   return bad;
 }
 

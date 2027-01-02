@@ -20,6 +20,7 @@ const LEVELS: readonly Priority[] = ["high", "mid", "low"];
 export function MemoCard({ memo }: { memo: Memo }) {
   const [shots, setShots] = useState<string[]>([]);
   const [voice, setVoice] = useState<string | null>(null);
+  const [big, setBig] = useState<string | null>(null);
   const shotCount = memo.shots.length;
   // 絵は、見えて いる カードだけ 読む（何十こも あると、iPad では 絵だけで 重く なる）
   const card = useRef<HTMLLIElement>(null);
@@ -79,11 +80,29 @@ export function MemoCard({ memo }: { memo: Memo }) {
       {shotCount > 0 && kind !== "none" && (
         <div className="flex min-h-40 gap-2 overflow-x-auto">
           {shots.map((u) => (
-            <a key={u} href={u} target="_blank" rel="noreferrer" className="shrink-0">
+            <button
+              key={u}
+              type="button"
+              className="shrink-0"
+              aria-label={t("offline.bigger")}
+              onClick={() => setBig(u)}
+              data-testid="memo-shot"
+            >
               <img src={u} alt="" className="h-40 rounded-lg border border-[#b9c7dc]" />
-            </a>
+            </button>
           ))}
         </div>
+      )}
+      {big && shots.includes(big) && (
+        <button
+          type="button"
+          className="fixed inset-0 z-[2002] grid place-items-center bg-[#14284b]/90 p-2"
+          aria-label={t("tmemo.close")}
+          onClick={() => setBig(null)}
+          data-testid="memo-big"
+        >
+          <img src={big} alt="" className="max-h-[96dvh] max-w-full rounded-lg object-contain" />
+        </button>
       )}
       {memo.reply && (
         <p

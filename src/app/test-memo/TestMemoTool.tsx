@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useLocation } from "wouter";
 import { AiInside } from "@/app/test-memo/AiInside";
 import { DotsIcon, MicIcon, PenIcon, SkipIcon, StopIcon } from "@/app/test-memo/icons";
+import { MemoList } from "@/app/test-memo/MemoList";
 import { MarkPicture } from "@/app/test-memo/MarkPicture";
 import { useMemoMode } from "@/app/test-memo/mode";
 import { ScenePicker } from "@/app/test-memo/ScenePicker";
@@ -28,12 +29,13 @@ import {
   whereNow,
   type Memo,
 } from "@/lib/test-memo/memo";
-import { canHear, hearLive, type Hearing } from "@/lib/ai/live-hear";
+import { canHear, hearLive, termsOf, type Hearing } from "@/lib/ai/live-hear";
 import { useAuth } from "@/lib/auth";
 import { useSettings } from "@/lib/store";
 import { syncMemos, watchSync } from "@/lib/test-memo/sync";
 import { dictationHint } from "@/lib/test-memo/dictation";
 import { openMic, startVoice, type VoiceRecorder } from "@/lib/test-memo/recorder";
+import { screenText } from "@/lib/test-memo/picture";
 import { nextSection, openSection, skipNow, skipTarget } from "@/lib/test-memo/skip";
 import { t, type UiKey } from "@/lib/t";
 import { usePlay } from "@/stages/play-store";
@@ -81,7 +83,7 @@ export function TestMemoTool() {
     return el;
   });
   const [phase, setPhase] = useState<Phase>({ step: "idle" });
-  const [sheet, setSheet] = useState<"menu" | "ai" | "scenes" | null>(null);
+  const [sheet, setSheet] = useState<"menu" | "ai" | "scenes" | "list" | null>(null);
   const [saved, setSaved] = useState<Saved | null>(null);
   // 話して いる 間に 届いた 文字（ネットが ある とき）
   const [live, setLive] = useState("");
@@ -149,9 +151,13 @@ export function TestMemoTool() {
       // 絵を 作る 間は 機械が いそがしい。先に 録り始めないと、話し始めの ことばが 切れる
       const mic = openMic().then((stream) => {
         voice = startVoice(stream, (n, part) => addAudio(id, n, part));
-        // ネットが あれば、話しながら 文字に する。無くても 録音は 同じに 残る
-        const key = useSettings.getState().geminiKey;
-        if (canHear(key)) hear = hearLive(stream, key, setLive);
+        // ネットが あれば、話しながら 文字に する。無くても・だめでも、録音は 同じに 残る
+        try {
+          const key = useSettings.getState().geminiKey;
+          if (canHear(key)) hear = hearLive(stream, key, setLive, termsOf(screenText()));
+        } catch {
+          hear = null;
+        }
         return voice;
       });
       const first = await Promise.race([
@@ -394,9 +400,15 @@ export function TestMemoTool() {
           }}
           onAi={() => setSheet("ai")}
           onScenes={() => setSheet("scenes")}
+          onList={() => setSheet("list")}
         />
       )}
       {sheet === "scenes" && <ScenePicker onClose={() => setSheet(null)} />}
+      {sheet === "list" && (
+        <Sheet title="tmemo.listTitle" wide onClose={() => setSheet(null)} testid="tmemo-listing">
+          <MemoList brief />
+        </Sheet>
+      )}
       {sheet === "ai" && <AiInside onClose={() => setSheet(null)} />}
     </GlossOff>,
     box,
@@ -648,7 +660,7 @@ function Typing({
       setMic("wait");
       const stream = await openMic();
       const before = area.current?.value ?? text;
-      const hear = hearLive(stream, apiKey, (s) => setText(join(before, s)));
+      const hear = hearLive(stream, apiKey, (s) => setText(join(before, s)), termsOf(memo.screen));
       ear.current = { hear, stream, before };
       setMic("on");
     } catch {
@@ -786,14 +798,15 @@ function Menu({
   onType,
   onAi,
   onScenes,
+  onList,
 }: {
   onClose: () => void;
   onType: () => void;
   onAi: () => void;
   onScenes: () => void;
+  onList: () => void;
 }) {
   const { write, set } = useMemoMode();
-  const [, navigate] = useLocation();
   const play = usePlay();
   const playing = /\/stage\//.test(window.location.pathname) && Boolean(play.stageId);
   const target = playing ? skipTarget(play) : null;
@@ -845,15 +858,7 @@ function Menu({
           <RubyText text={t("tmemo.ai")} />
         </button>
       )}
-      <button
-        type="button"
-        className={row}
-        onClick={() => {
-          onClose();
-          navigate("/admin/offline");
-        }}
-        data-testid="tmemo-list"
-      >
+      <button type="button" className={row} onClick={onList} data-testid="tmemo-list">
         <RubyText text={t("tmemo.toList")} />
       </button>
       <button
