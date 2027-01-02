@@ -21,9 +21,10 @@ export function LiveReviewFrame() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const w = window as { __reviewHost?: ReviewHost };
-    w.__reviewHost = reviewHost();
+    const host = (w.__reviewHost = reviewHost());
     void moveOldItems().finally(() => setReady(true));
     return () => {
+      host.stop();
       delete w.__reviewHost;
     };
   }, []);
