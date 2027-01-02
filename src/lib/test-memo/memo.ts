@@ -24,6 +24,8 @@ import { usePlay } from "@/stages/play-store";
 /** いま どの 画面に いるか。 */
 export interface Where {
   path: string;
+  /** そのまま 開ける 住所（読む 人・AI が すぐ 同じ 画面を 見られる）。 */
+  url?: string;
   stageId?: string;
   stage?: string;
   sectionId?: string;
@@ -78,10 +80,41 @@ export interface Memo {
   reply?: string;
   /** 声を 読めなくて、文字に できなかった。 */
   unreadable?: boolean;
+  /** 話から AI が 1件ずつに 分けた ときの、見出しと「どう したいか」（本人の 言葉は heard）。 */
+  title?: string;
+  want?: string;
+  /** 1回の 録音から できた 物: 声の ある メモの id と、その 何ミリ秒目か。 */
+  tape?: string;
+  tapeAt?: number;
+  /** 録音の もと（1件ずつに 分けた あとは、一覧に 出さない）。 */
+  split?: boolean;
+  /** つけっぱなしの 間に、自動で 区切った 録音。 */
+  auto?: boolean;
+  /** 録音を どこまで 聞きおわったか（ミリ秒）。 */
+  heardTo?: number;
+  /** そこまでに 聞いた 文（1件も できなかった とき、話した 文として 残す）。 */
+  said?: string;
+  /** 録音の 間に 見て いた 画面。 */
+  spots?: Spot[];
+}
+export interface Spot {
+  ms: number;
+  where: Where;
+  screen: string;
+  /** 何枚目の 絵か。 */
+  shot: number;
 }
 export type MemoState = "todo" | "done" | "gone";
 export const stateOf = (m: Memo): MemoState => m.state ?? "todo";
 export const revOf = (m: Memo): number => m.rev ?? m.at;
+/** 一覧に 出す 物（録音の もとは 出さない）。 */
+export const visible = (list: readonly Memo[]) =>
+  list.filter((m) => !m.split && !(m.open && m.audioType && busyMemos.has(m.id)));
+/** まだ 聞いて いない 声が あるか。 */
+export function unheard(m: Memo): boolean {
+  if (!m.audioType || m.tape || m.unreadable || stateOf(m) !== "todo") return false;
+  return m.heardTo === undefined ? !m.heard : m.heardTo < (m.ms || Infinity) - 1500;
+}
 /** いま 録音して いる・書いて いる メモ（まだ 送らない）。 */
 export const busyMemos = new Set<string>();
 
@@ -117,7 +150,7 @@ function readCopies(): Copies {
 function writeCopy(id: string, m: Memo | null): void {
   try {
     const { [id]: _, ...all } = readCopies();
-    if (m) all[id] = { ...m, screen: "", shots: [] };
+    if (m && !m.split) all[id] = { ...m, screen: "", shots: [], spots: undefined };
     localStorage.setItem(COPY_KEY, JSON.stringify(all));
   } catch {
     /* いっぱいの ときは、写しなしで 続ける */
@@ -152,12 +185,13 @@ const appVersion = () =>
 export function whereNow(): Where {
   const path = window.location.pathname + window.location.search;
   const s = usePlay.getState();
-  const where: Where = { path };
+  const where: Where = { path, url: window.location.origin + path };
   if (!/\/stage\//.test(window.location.pathname) || !s.stageId) return where;
   const st = ADMIN_STAGES.find((x) => x.id === s.stageId);
   const a = lastAnswer();
   return {
     ...where,
+    url: `${window.location.origin}${window.location.pathname}${s.sectionId ? `?from=${s.sectionId}` : ""}`,
     stageId: s.stageId,
     stage: st ? [st.label, st.title].filter(Boolean).join(" ") : s.stageId,
     sectionId: s.sectionId,
@@ -229,34 +263,22 @@ const pad = (n: number) => String(n).padStart(4, "0");
 
 export const newMemoId = (at = Date.now()) => `m${at}`;
 
-/** メモを 1つ 始める（この ときの 画面を すぐ 撮る）。where は 押した ときの 場所。 */
-export async function startMemo({
-  id = newMemoId(),
-  where = whereNow(),
-  audioType = "",
-}: { id?: string; where?: Where; audioType?: string } = {}): Promise<{
-  memo: Memo;
-  shot: Promise<void>;
-}> {
-  // 絵は、ほかの 処理を 待たずに いちばん 先に 撮る
-  const first = takePicture();
-  const text = screenText();
+/** 何も 書いて いない メモ（番号は 一覧の つぎ）。 */
+function blank(id: string, where: Where, screen: string, at: number): Memo {
   const { quality, textScale, furigana } = useSettings.getState();
-  const list = useMemos.getState().list;
-  const at = Date.now();
-  const memo: Memo = {
+  return {
     id,
-    no: list.reduce((n, m) => Math.max(n, m.no), 0) + 1,
+    no: useMemos.getState().list.reduce((n, m) => Math.max(n, m.no), 0) + 1,
     at,
     where,
-    screen: text,
+    screen,
     ms: 0,
-    audioType,
+    audioType: "",
     shots: [],
     note: "",
     heard: "",
     priority: "mid",
-    open: true,
+    open: false,
     device: {
       ua: navigator.userAgent,
       width: window.innerWidth,
@@ -268,6 +290,46 @@ export async function startMemo({
     settings: { quality, textScale, furigana },
     savedAt: null,
   };
+}
+
+/** 画面を 共有しながら 話した 1件（/admin/live-review）を、同じ 一覧に 入れる。 */
+export function addReviewed(
+  p: Pick<Memo, "id" | "at" | "where" | "screen" | "priority"> & { title: string; want: string },
+  shot: Blob | null,
+): Promise<void> {
+  const mine = points.then(async () => {
+    if (useMemos.getState().list.some((m) => m.id === p.id)) return;
+    const shots: Memo["shots"] = shot
+      ? [{ at: p.at, kind: "full", where: whereShort(p.where) }]
+      : [];
+    await putMemo(
+      { ...blank(p.id, p.where, p.screen, p.at), ...p, shots, rev: Date.now() },
+      shot ? [shot] : [],
+    );
+  });
+  points = mine.catch(() => undefined);
+  return mine;
+}
+
+/** メモを 1つ 始める（この ときの 画面を すぐ 撮る）。where は 押した ときの 場所。 */
+export async function startMemo({
+  id = newMemoId(),
+  where = whereNow(),
+  audioType = "",
+  auto,
+}: { id?: string; where?: Where; audioType?: string; auto?: boolean } = {}): Promise<{
+  memo: Memo;
+  shot: Promise<void>;
+}> {
+  // 絵は、ほかの 処理を 待たずに いちばん 先に 撮る
+  const first = takePicture();
+  const text = screenText();
+  const memo: Memo = {
+    ...blank(id, where, text, Date.now()),
+    audioType,
+    open: true,
+    ...(auto ? { auto } : {}),
+  };
   await saveMemo(memo);
   void navigator.storage?.persist?.().catch(() => false);
   return { memo, shot: addShot(memo.id, where, first) };
@@ -276,6 +338,8 @@ export async function startMemo({
 /** 絵を 1枚 足す。撮るのは すぐ、しまうのは 1枚ずつ（番号が 重ならない ように）。 */
 let shelf: Promise<unknown> = Promise.resolve();
 export function addShot(id: string, where = whereNow(), picture = takePicture()): Promise<void> {
+  const at = Date.now();
+  const screen = screenText();
   const mine = Promise.all([picture, shelf]).then(async ([p]) => {
     const m = await dbGet<Memo>("memos", id);
     if (!m) return;
@@ -286,10 +350,85 @@ export function addShot(id: string, where = whereNow(), picture = takePicture())
       } satisfies StoredFile);
     await patchMemo(id, (now) => ({
       shots: [...now.shots, { at: Date.now(), kind: p.kind, where: whereShort(where) }],
+      spots: [
+        ...(now.spots ?? []),
+        { ms: Math.max(0, at - now.at), where, screen, shot: p.blob ? now.shots.length : -1 },
+      ],
     }));
   });
   shelf = mine.catch(() => undefined);
   return mine;
+}
+
+/** 話し始めた ときに 見て いた 画面（文字が 届いて から 撮るので、少し あとの 絵まで 見る）。 */
+const SPOT_LATE_MS = 2500;
+export const spotAt = (spots: readonly Spot[], ms: number): Spot | undefined =>
+  spots.filter((x) => x.ms <= ms + SPOT_LATE_MS).at(-1) ?? spots[0];
+
+/** 録音の 中の 1件を、1つの メモに する（場所・絵は 話し始めた ときの 物）。できた メモを 返す。 */
+let points: Promise<unknown> = Promise.resolve();
+export function addPoint(
+  tape: string,
+  p: { ms: number; title: string; want: string; level: Priority },
+): Promise<Memo | null> {
+  const mine = points.then(async () => {
+    await shelf;
+    const from = await dbGet<Memo>("memos", tape);
+    if (!from) return null;
+    const { list } = useMemos.getState();
+    const spot = spotAt(from.spots ?? [], p.ms);
+    // 録音の 方に 自分で 書いた 文が あれば、録音も 一覧に 残す
+    const own = !from.split && !from.note && !from.heard;
+    const shot = spot && spot.shot >= 0 ? await shotFile(tape, spot.shot) : undefined;
+    let at = from.at + Math.round(p.ms);
+    while (list.some((m) => m.id === newMemoId(at))) at += 1;
+    const { spots: _s, heardTo: _h, said: _t, rev: _r, sent: _n, auto: _a, ...rest } = from;
+    const memo: Memo = {
+      ...rest,
+      id: newMemoId(at),
+      // 1件目は、録音の 番号を そのまま 使う
+      no: own ? from.no : list.reduce((n, m) => Math.max(n, m.no), 0) + 1,
+      at,
+      where: spot?.where ?? from.where,
+      screen: spot?.screen ?? from.screen,
+      shots: shot
+        ? [{ at, kind: from.shots[spot!.shot]!.kind, where: whereShort(spot!.where) }]
+        : [],
+      note: "",
+      heard: "",
+      title: p.title,
+      want: p.want,
+      priority: p.level,
+      open: false,
+      split: false,
+      tape,
+      tapeAt: Math.round(p.ms),
+      rev: Date.now(),
+    };
+    await putMemo(memo, shot ? [new Blob([shot.data], { type: shot.type })] : []);
+    if (own) await patchMemo(tape, { split: true });
+    return memo;
+  });
+  points = mine.catch(() => undefined);
+  return mine;
+}
+const shotFile = (id: string, n: number) =>
+  dbGet<StoredFile>("files", `${id}:shot:${pad(n)}`).catch(() => undefined);
+
+/** 聞きおわった 録音の 片付け。絵は 1件ずつの 方に あるので 消し、だれも 使わない 声も 消す。 */
+export async function tidyTapes(): Promise<void> {
+  const { list } = useMemos.getState();
+  const used = new Set(list.map((m) => m.tape));
+  for (const m of list) {
+    if (!m.split || busyMemos.has(m.id) || unheard(m)) continue;
+    // DB に「やらない」が とどく 前に 消すと、つぎの 回に DB から もどって くる
+    if (!used.has(m.id)) {
+      if (!m.sent || m.sent >= revOf(m)) await deleteMemo(m.id);
+    } else if (m.shots.length) {
+      await dbDeleteUnder("files", `${m.id}:shot`);
+      await patchMemo(m.id, { shots: [], spots: [] });
+    }
+  }
 }
 
 /** 絵に 印を 付けた 物で 置きかえる（n 枚目。0 から）。 */
@@ -317,7 +456,7 @@ const filesOf = (id: string, kind: "voice" | "shot") =>
   dbUnder<StoredFile>("files", `${id}:${kind}`);
 
 export async function memoVoice(m: Memo): Promise<Blob | null> {
-  const parts = await filesOf(m.id, "voice");
+  const parts = await filesOf(m.tape ?? m.id, "voice");
   if (!parts.length) return null;
   return new Blob(
     parts.map((p) => p.data),

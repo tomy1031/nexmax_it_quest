@@ -4,7 +4,8 @@
  */
 export interface VoiceRecorder {
   type: string;
-  stop(): Promise<number>;
+  /** keep なら、マイクは 開いた まま（つづけて 次の 録音を 始める）。 */
+  stop(keep?: boolean): Promise<number>;
 }
 
 const TYPES = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg;codecs=opus"];
@@ -39,11 +40,11 @@ export function startVoice(
   rec.start(2000);
   return {
     type: rec.mimeType || type || "audio/webm",
-    async stop() {
+    async stop(keep = false) {
       const ms = Date.now() - began;
       if (rec.state !== "inactive") rec.stop();
       await ended;
-      stream.getTracks().forEach((x) => x.stop());
+      if (!keep) stream.getTracks().forEach((x) => x.stop());
       await saving;
       return ms;
     },

@@ -66,7 +66,10 @@ export function nextSection(
   return i < 0 ? null : (list[i + 1] ?? null);
 }
 
+/** 場面を 始めから 開く 住所。 */
+export const sectionUrl = (stageId: string, sectionId: string) =>
+  `${BASE_URL}stage/${stageId}?from=${sectionId}`;
 /** 場面を 始めから 開く。 */
 export function openSection(stageId: string, sectionId: string): void {
-  window.location.assign(`${BASE_URL}stage/${stageId}?from=${sectionId}`);
+  window.location.assign(sectionUrl(stageId, sectionId));
 }

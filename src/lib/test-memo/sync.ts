@@ -1,7 +1,6 @@
 import { create } from "zustand";
 import { supabaseClient, useAuth } from "@/lib/auth";
 import { useSettings } from "@/lib/store";
-import { t } from "@/lib/t";
 import { shrink } from "@/lib/test-memo/export";
 import {
   busyMemos,
@@ -12,11 +11,13 @@ import {
   putMemo,
   revOf,
   stateOf,
+  tidyTapes,
+  unheard,
   useMemos,
   type Memo,
   type MemoState,
 } from "@/lib/test-memo/memo";
-import { transcribe, TranscribeError } from "@/lib/test-memo/transcribe";
+import { hearVoice, TranscribeError } from "@/lib/test-memo/transcribe";
 
 /**
  * メモを、ネットが ある ときに 自動で 文字に して、DB（itquest_test_memos）と 合わせる
@@ -57,6 +58,8 @@ export function planSync(
   return {
     push: local.filter((m) => {
       const r = there.get(m.id);
+      // 1件ずつに 分けた 録音の もとは、端末だけに 置く。分ける 前に 送って あれば、DB の 方を「やらない」に する
+      if (m.split) return Boolean(r) && r!.state !== "gone";
       // 送った ことが 無い まま「やらない」に した 物は、送らない
       return r ? revOf(m) > r.rev : stateOf(m) !== "gone";
     }),
@@ -81,12 +84,24 @@ const toBlob = (b64: string) =>
 
 /** DB に 置く 形。端末だけの しるしは 送らない。終わった・やらない 物は 絵を 置かない。 */
 export async function rowOf(m: Memo, shots: readonly Blob[]) {
-  const { sent: _sent, savedAt: _saved, state: _state, rev: _rev, reply, ...memo } = m;
-  const todo = stateOf(m) === "todo";
+  const {
+    sent: _sent,
+    savedAt: _saved,
+    state: _state,
+    rev: _rev,
+    spots: _spots,
+    heardTo: _heardTo,
+    said: _said,
+    tape: _tape,
+    reply,
+    ...memo
+  } = m;
+  const state = m.split ? "gone" : stateOf(m);
+  const todo = state === "todo";
   return {
     id: m.id,
     rev: revOf(m),
-    state: stateOf(m),
+    state,
     memo: { ...memo, screen: memo.screen.slice(0, 8000) },
     reply: reply ?? "",
     shots: todo
@@ -114,12 +129,7 @@ export function writeVoices(
 }
 
 async function writeRest(alive: () => boolean): Promise<TranscribeError["reason"] | null> {
-  const waiting = useMemos
-    .getState()
-    .list.filter(
-      (m) =>
-        m.audioType && !m.heard && !m.unreadable && stateOf(m) === "todo" && !busyMemos.has(m.id),
-    );
+  const waiting = useMemos.getState().list.filter((m) => unheard(m) && !busyMemos.has(m.id));
   let bad: TranscribeError["reason"] | null = null;
   let over = false;
   let next = 0;
@@ -131,9 +141,7 @@ async function writeRest(alive: () => boolean): Promise<TranscribeError["reason"
       try {
         const voice = await memoVoice(m);
         if (!voice) continue;
-        const heard = await transcribe(useSettings.getState().geminiKey, m, voice, alive);
-        // 待って いる 間に 自分で 書いた 文は、上書きしない。何も 話して いない 録音は、もう 一度 送らない
-        await patchMemo(m.id, (x) => (x.heard ? {} : { heard: heard || t("offline.silent") }));
+        await hearVoice(useSettings.getState().geminiKey, m, voice, alive);
       } catch (e) {
         bad = e instanceof TranscribeError ? e.reason : "network";
         // 1つだけの 失敗（読めない 録音）は とばす。キーや ネットなら、続けても だめなので 止める
@@ -205,7 +213,7 @@ async function sync(): Promise<SyncStep> {
 let running = false;
 let again = false;
 
-/** いま できる 分だけ 進める。録音の 間と、ネットの 無い 所では 何も しない。 */
+/** いま できる 分だけ 進める。ネットの 無い 所では 何も しない。録音の 間は、送るだけ（前の 声は 聞かない）。 */
 export async function syncMemos(): Promise<void> {
   if (running) {
     again = true;
@@ -213,7 +221,7 @@ export async function syncMemos(): Promise<void> {
   }
   const { session, isAdmin, offline } = useAuth.getState();
   if (!useMemos.getState().loaded || !session?.access_token || !isAdmin) return;
-  if (offline || !navigator.onLine || busyMemos.size) {
+  if (offline || !navigator.onLine) {
     if (useSync.getState().step !== "local") useSync.setState({ step: "waiting" });
     return;
   }
@@ -226,6 +234,7 @@ export async function syncMemos(): Promise<void> {
     const before = useMemos.getState().list;
     await writeVoices(() => !busyMemos.size && navigator.onLine);
     if (step !== "local" && useMemos.getState().list !== before) step = await sync();
+    await tidyTapes();
   } catch {
     step = "waiting";
   } finally {
@@ -240,7 +249,8 @@ export async function syncMemos(): Promise<void> {
 
 /** まだ 送って いない メモの 数。 */
 export const unsentOf = (list: readonly Memo[]) =>
-  list.filter((m) => revOf(m) > (m.sent ?? 0) && (stateOf(m) !== "gone" || m.sent)).length;
+  list.filter((m) => !m.split && revOf(m) > (m.sent ?? 0) && (stateOf(m) !== "gone" || m.sent))
+    .length;
 
 const AFTER_MS = 2500;
 const EVERY_MS = 60_000;

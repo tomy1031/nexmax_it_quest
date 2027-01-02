@@ -4,7 +4,7 @@ import { isDevTools } from "@/lib/env";
 import { testMode } from "@/lib/test-mode";
 
 /**
- * 声を 文字に する（管理者の メモ。docs/design/35_オフラインの確認.md §5）。話しながらでも、録音した 物でも、
+ * 話しながら 字を 書く（管理者の 字の メモ。docs/design/35_オフラインの確認.md §5）。一覧に する 方は live-list.ts。
  * Gemini Live だけを 使う（ふつうの Gemini は 1日の 回数が 少ない。tomy さん 2027-01-02）。
  * 先頭は 文字に する ための Live（無料の 分でも 回数の 決まりが 無い）。つながらなければ、声の 会話と 同じ Live。
  * 接続キー・マイクの 取り方は、声の 会話（live.ts）と 同じ 物を 使う。ちがうのは 次の 2つ:
@@ -25,10 +25,6 @@ const CONNECT_MS = 8000;
 const LAST_MS = 5000;
 const QUIET_MS = 900;
 const RATE = 16_000;
-/** 録音を 送る 1回分（0.1秒）。 */
-const CHUNK = RATE / 10;
-/** 1回の つなぎで 送る 長さ（文字に する Live は 10分まで）。 */
-const PIECE = RATE * 60 * 8;
 /** 画面の 言葉を わたす 数。 */
 const TERMS_MAX = 200;
 
@@ -263,36 +259,4 @@ export function hearLive(
       ear.close();
     },
   };
-}
-
-/**
- * 録音した 声（16kHz）を、話す 速さで 送って 文字に する。速く 送ると 文字が ぬける ことが あるため。
- * だれも 話して いなければ ""。だめなら わけを 返す。
- */
-export async function hearRecorded(
-  pcm: Int16Array,
-  apiKey: string,
-  terms: readonly string[],
-  alive: () => boolean,
-): Promise<{ text: string } | { bad: Why }> {
-  let text = "";
-  for (let from = 0; from < pcm.length; from += PIECE) {
-    const piece = pcm.subarray(from, from + PIECE);
-    const ear = openEar(apiKey, terms, () => undefined);
-    if (!(await ear.ready)) return { bad: ear.why() };
-    const since = Date.now();
-    for (let at = 0; at < piece.length; at += CHUNK) {
-      if (ear.broken() || !alive()) {
-        ear.close();
-        return { bad: "network" };
-      }
-      ear.push(piece.slice(at, at + CHUNK));
-      const ahead = ((at + CHUNK) / RATE) * 1000 - (Date.now() - since);
-      if (ahead > 0) await new Promise((ok) => window.setTimeout(ok, ahead));
-    }
-    const got = await ear.end();
-    if (got === null) return { bad: "network" };
-    text += got;
-  }
-  return { text };
 }

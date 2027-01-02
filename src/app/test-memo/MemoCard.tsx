@@ -10,7 +10,7 @@ import {
   type MemoState,
   type Priority,
 } from "@/lib/test-memo/memo";
-import { openSection } from "@/lib/test-memo/skip";
+import { openSection, sectionUrl } from "@/lib/test-memo/skip";
 import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 
@@ -77,6 +77,35 @@ export function MemoCard({ memo }: { memo: Memo }) {
           {new Date(memo.at).toLocaleString("ja-JP")}
         </span>
       </p>
+      {memo.title !== undefined && (
+        <div className="flex flex-col gap-2" data-testid="memo-point">
+          <Editable
+            key={`title-${memo.title}`}
+            label="offline.point"
+            value={memo.title}
+            onSave={(title) => void patchMemo(memo.id, { title })}
+            testid="memo-title"
+          />
+          <Editable
+            key={`want-${memo.want}`}
+            label="offline.want"
+            value={memo.want ?? ""}
+            onSave={(want) => void patchMemo(memo.id, { want })}
+            testid="memo-want"
+          />
+        </div>
+      )}
+      {memo.where.url && (
+        <a
+          className="text-sm font-bold break-all underline"
+          href={memo.where.url}
+          target="_blank"
+          rel="noreferrer"
+          data-testid="memo-url"
+        >
+          {memo.where.url}
+        </a>
+      )}
       {shotCount > 0 && kind !== "none" && (
         <div className="flex min-h-40 gap-2 overflow-x-auto">
           {shots.map((u) => (
@@ -133,6 +162,10 @@ export function MemoCard({ memo }: { memo: Memo }) {
             src={voice}
             controls
             autoPlay
+            onLoadedMetadata={(e) => {
+              // つけっぱなしの 録音では、この 話の 少し 前から 鳴らす
+              if (memo.tapeAt) e.currentTarget.currentTime = Math.max(0, memo.tapeAt / 1000 - 2);
+            }}
             className="h-11 max-w-full"
             data-testid="memo-audio"
           />
@@ -143,7 +176,8 @@ export function MemoCard({ memo }: { memo: Memo }) {
             onClick={() => void memoVoice(memo).then((b) => b && setVoice(URL.createObjectURL(b)))}
             data-testid="memo-hear"
           >
-            <RubyText text={t("offline.hear")} /> ({Math.round(memo.ms / 1000)}s)
+            <RubyText text={t("offline.hear")} />
+            {!memo.tape && ` (${Math.round(memo.ms / 1000)}s)`}
           </button>
         ) : (
           <span className="text-cocoa text-sm font-bold">
@@ -174,13 +208,14 @@ export function MemoCard({ memo }: { memo: Memo }) {
           testid="memo-heard"
         />
       ) : (
-        memo.audioType && (
+        memo.audioType &&
+        !memo.tape && (
           <p className="text-cocoa text-sm font-bold" data-testid="memo-not-yet">
             <RubyText text={t(memo.unreadable ? "offline.trAudio" : "offline.notYet")} />
           </p>
         )
       )}
-      {(memo.note || !memo.heard) && (
+      {(memo.note || (!memo.heard && !memo.title)) && (
         <Editable
           key={`note-${memo.note}`}
           label="offline.note"
@@ -219,11 +254,18 @@ export function MemoCard({ memo }: { memo: Memo }) {
             <RubyText text={t("offline.backToTodo")} />
           </button>
         )}
-        {memo.heard && memo.audioType && (
+        {memo.heard && memo.audioType && !memo.tape && (
           <button
             type="button"
             className="btn btn-sub min-h-11 text-sm"
-            onClick={() => void patchMemo(memo.id, { heard: "", unreadable: false })}
+            onClick={() =>
+              void patchMemo(memo.id, {
+                heard: "",
+                unreadable: false,
+                heardTo: undefined,
+                said: undefined,
+              })
+            }
             data-testid="memo-again"
           >
             <RubyText text={t("offline.hearAgain")} />
@@ -233,7 +275,12 @@ export function MemoCard({ memo }: { memo: Memo }) {
           <button
             type="button"
             className="btn btn-sub min-h-11 text-sm"
-            onClick={() => openSection(stageId, sectionId)}
+            onClick={() => {
+              // 画面を 共有して いる 間は、ここを 閉じない
+              if (window.location.pathname.includes("/admin/live-review"))
+                window.open(sectionUrl(stageId, sectionId), "_blank");
+              else openSection(stageId, sectionId);
+            }}
             data-testid="memo-open"
           >
             <RubyText text={t("offline.openScene")} />

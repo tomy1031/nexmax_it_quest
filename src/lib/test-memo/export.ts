@@ -48,9 +48,9 @@ export function inStageOrder(memos: readonly Memo[]): Memo[] {
 /** 1つの メモの 文。本人の 言葉（声・書いた 文）を そのまま 先に 出す。 */
 export function memoMarkdown(m: Memo, shots: readonly string[]): string {
   const w = m.where;
-  const said = m.heard || (m.audioType ? t("tmemo.mdVoiceOnly") : "");
+  const said = m.heard || (m.audioType && !m.title ? t("tmemo.mdVoiceOnly") : "");
   const facts: [string, string | undefined][] = [
-    [t("tmemo.mdUrl"), w.sectionId ? `/stage/${w.stageId}?from=${w.sectionId}` : w.path],
+    [t("tmemo.mdUrl"), w.url ?? (w.sectionId ? `/stage/${w.stageId}?from=${w.sectionId}` : w.path)],
     [t("tmemo.mdPanel"), w.panel],
     [t("tmemo.mdLine"), w.line],
     [t("tmemo.mdObjective"), w.objective],
@@ -63,6 +63,8 @@ export function memoMarkdown(m: Memo, shots: readonly string[]): string {
   return [
     `## ${m.no}. [${priorityText(m.priority)}] ${flat(whereShort(w))}`,
     "",
+    ...(m.title ? [`**${t("tmemo.mdPoint")}**: ${flat(m.title)}`, ""] : []),
+    ...(m.want ? [`**${t("tmemo.mdWant")}**: ${flat(m.want)}`, ""] : []),
     ...(said ? [`**${t("tmemo.mdHeard")}**: ${flat(said)}`, ""] : []),
     ...(m.note ? [`**${t("tmemo.mdNote")}**: ${flat(m.note)}`, ""] : []),
     ...facts.filter(([, v]) => v).map(([k, v]) => `- ${k}: ${flat(v!)}`),
@@ -79,6 +81,14 @@ export function memoMarkdown(m: Memo, shots: readonly string[]): string {
     "",
   ].join("\n");
 }
+
+/** 貼りつける 用の 文（絵と、画面に 出て いた 文は 入れない）。 */
+export const memosText = (memos: readonly Memo[]): string =>
+  [
+    `# ${t("tmemo.mdTitle", { n: memos.length })}`,
+    "",
+    ...inStageOrder(memos).map((m) => memoMarkdown(m, []).split("<details>")[0]!.trim() + "\n"),
+  ].join("\n");
 
 /** 絵を 100KB くらいまで 小さく する（できなければ そのまま）。 */
 export async function shrink(blob: Blob): Promise<Blob> {
@@ -185,7 +195,11 @@ export async function exportMemos(memos: readonly Memo[]): Promise<Part[]> {
 /** 元の 声だけ（番号は review.md と 同じ）。 */
 export async function exportVoices(memos: readonly Memo[]): Promise<Part[]> {
   const rows: { id: string; name: string; data: Blob }[] = [];
+  const taken = new Set<string>();
   for (const m of inStageOrder(memos)) {
+    // 1回の 録音から できた 物は、録音を 1つだけ 入れる
+    if (m.tape && taken.has(m.tape)) continue;
+    if (m.tape) taken.add(m.tape);
     const voice = await memoVoice(m);
     if (voice) rows.push({ id: m.id, name: `voice/${name(m)}.${ext(voice.type)}`, data: voice });
   }
