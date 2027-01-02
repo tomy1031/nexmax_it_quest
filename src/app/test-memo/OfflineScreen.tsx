@@ -12,6 +12,7 @@ import { TitleLoginLink } from "@/app/TitleLoginLink";
 import { useAuth } from "@/lib/auth";
 import { linkManifest } from "@/lib/offline/manifest";
 import { readPass } from "@/lib/offline/pass";
+import { isPrivateTab } from "@/lib/offline/private";
 import {
   checkPrepared,
   removeOffline,
@@ -95,7 +96,16 @@ function Prepare() {
   const [asking, setAsking] = useState(false);
   const working = state.step === "working" || state.step === "waiting";
 
-  useEffect(() => void checkPrepared(), []);
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    void checkPrepared();
+    void isPrivateTab().then(setHidden);
+  }, []);
+  // 足りない 物が 1つも 無ければ、押さなくても「準備できました」に する
+  const whole = state.step === "partial" && state.left === 0;
+  useEffect(() => {
+    if (whole && !offline) void startPrepare();
+  }, [whole, offline]);
   useEffect(linkManifest, []);
   // この 画面を 見て いる 間は 速く、ほかの 画面では 遊びの じゃまに ならない 速さで 入れる
   useEffect(() => {
@@ -120,15 +130,18 @@ function Prepare() {
     <Box testid="offline-prepare">
       <H text={t("offline.prepTitle")} />
       {offline && <P k="offline.now" />}
+      {hidden && <Alert k="offline.private" testid="offline-private" />}
       {state.step !== "ready" && <P k="offline.prepHelp" />}
       {(state.step === "none" || state.step === "partial") && (
         <P k="offline.size" vars={{ mb: 360 }} />
       )}
-      {(state.step === "none" || state.step === "partial") && state.lost && (
+      {(state.step === "none" || state.step === "partial") && state.lost && !hidden && (
         <Alert k="offline.lost" testid="offline-lost" />
       )}
       {state.step === "partial" &&
-        (state.done ? (
+        (state.left ? (
+          <P k="offline.partialLeft" vars={{ left: Math.max(1, Math.round(state.left / 1e6)) }} />
+        ) : state.done ? (
           <P
             k="offline.partialMb"
             vars={{ done: Math.round(state.done / 1e6), total: Math.round(state.total / 1e6) }}
@@ -146,6 +159,9 @@ function Prepare() {
           <P k="offline.readyHelp" />
           {pass && <P k="offline.until" vars={{ date: day(pass.until) }} />}
           {state.stale && <Alert k="offline.stale" testid="offline-stale" />}
+          {state.stale && state.left !== undefined && (
+            <P k="offline.staleLeft" vars={{ left: Math.max(1, Math.round(state.left / 1e6)) }} />
+          )}
         </div>
       )}
       <PrepareBar />
