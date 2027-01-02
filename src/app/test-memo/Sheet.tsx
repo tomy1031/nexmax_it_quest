@@ -1,5 +1,30 @@
+import { useEffect, useState } from "react";
 import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
+
+/** 画面の キーボードに かくれて いない 所（iPad は、キーボードが 出ても ページの 大きさが 変わらない）。 */
+function useVisibleArea(): { top: number; height: number } | undefined {
+  const [area, setArea] = useState<{ top: number; height: number }>();
+  useEffect(() => {
+    const v = window.visualViewport;
+    if (!v) return;
+    const look = () =>
+      setArea(
+        // 指で 大きく して いる ときは、合わせない
+        v.scale > 1.01 || window.innerHeight - v.height < 80
+          ? undefined
+          : { top: v.offsetTop, height: v.height },
+      );
+    look();
+    v.addEventListener("resize", look);
+    v.addEventListener("scroll", look);
+    return () => {
+      v.removeEventListener("resize", look);
+      v.removeEventListener("scroll", look);
+    };
+  }, []);
+  return area;
+}
 
 /** メモの 道具の 小さな 窓。 */
 export function Sheet({
@@ -15,8 +40,10 @@ export function Sheet({
   wide?: boolean;
   testid: string;
 }) {
+  const area = useVisibleArea();
   return (
     <div
+      style={area && { top: area.top, height: area.height, bottom: "auto" }}
       className="fixed inset-0 z-[2001] grid place-items-center bg-[#14284b]/55 p-3"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();

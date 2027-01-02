@@ -232,6 +232,7 @@ function MemoSwitch() {
     <Box testid="offline-memo">
       <H text={t("offline.memoTitle")} />
       <P k="offline.memoHelp" />
+      <P k="offline.dictate" />
       <P k="offline.memoDots" />
       <div className="flex flex-wrap gap-3">
         <button

@@ -9,6 +9,7 @@ import { ScenePicker } from "@/app/test-memo/ScenePicker";
 import { finishedSection, useSeen } from "@/app/test-memo/seen";
 import { Sheet } from "@/app/test-memo/Sheet";
 import { ADMIN_STAGES } from "@/app/admin/stages";
+import { stopSpeak } from "@/lib/speak";
 import { testMode } from "@/lib/test-mode";
 import {
   addAudio,
@@ -25,6 +26,7 @@ import {
   whereNow,
   type Memo,
 } from "@/lib/test-memo/memo";
+import { dictationHint } from "@/lib/test-memo/dictation";
 import { openMic, startVoice, type VoiceRecorder } from "@/lib/test-memo/recorder";
 import { nextSection, openSection, skipNow, skipTarget } from "@/lib/test-memo/skip";
 import { t, type UiKey } from "@/lib/t";
@@ -457,7 +459,14 @@ const QUICK: readonly UiKey[] = [
   "tmemo.q8",
 ];
 
-/** 字の メモ。撮った 絵に 印を 付けて、よく 使う ことばを 押すだけでも 残せる。 */
+/** 書いて いる とちゅうの 文を 残す 間かく。 */
+const DRAFT_MS = 800;
+/** 音声入力を 止めて から、さいごの ことばが 入るまで。 */
+const SETTLE_MS = 400;
+const noteOf = (picks: readonly UiKey[], text: string) =>
+  [...picks.map((k) => t(k)), text.trim()].filter(Boolean).join(" ");
+
+/** 字の メモ。端末の 音声入力でも 書ける。撮った 絵に 印を 付けて、よく 使う ことばを 押すだけでも 残せる。 */
 function Typing({
   id,
   shot,
@@ -472,10 +481,12 @@ function Typing({
   onCancel: () => void;
 }) {
   const [text, setText] = useState("");
+  const [picks, setPicks] = useState<readonly UiKey[]>([]);
   const [src, setSrc] = useState<string | null>(null);
   const [marked, setMarked] = useState(false);
   const [saving, setSaving] = useState(false);
   const make = useRef<(() => Promise<Blob | null>) | null>(null);
+  const area = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     let gone = false;
     let url: string | null = null;
@@ -492,15 +503,77 @@ function Typing({
       if (url) URL.revokeObjectURL(url);
     };
   }, [id, shot]);
-  const add = (word: string) =>
-    setText((s) => (s.includes(word) ? s.replace(word, "").trim() : `${s} ${word}`.trim()));
+  // 端末の 音声入力を すぐ 始められる ように、字の 所を 選んで おく。セリフの 声は、入力に 混ざるので 止める
+  useEffect(() => {
+    stopSpeak();
+    area.current?.focus({ preventScroll: true });
+  }, []);
+  // 長く 話した 文を なくさない ように、とちゅうでも 残す
+  const note = noteOf(picks, text);
+  useEffect(() => {
+    if (!note || saving) return;
+    const timer = window.setTimeout(
+      () => void patchMemo(id, { note }).catch(() => undefined),
+      DRAFT_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [id, note, saving]);
+
+  const finish = async () => {
+    if (saving) return;
+    setSaving(true);
+    // 音声入力の とちゅうで 押しても、さいごの ことばまで 入るのを 待つ
+    area.current?.blur();
+    if (text) {
+      await new Promise((ok) => window.setTimeout(ok, SETTLE_MS));
+    }
+    const last = noteOf(picks, area.current?.value ?? text);
+    if (!last && !marked) {
+      onCancel();
+      return;
+    }
+    await onSave(last, (await make.current?.().catch(() => null)) ?? null);
+  };
+  const how = dictationHint();
   return (
-    <Sheet title="tmemo.typeTitle" onClose={onCancel} testid="tmemo-typing">
+    // 押しまちがえて とじても、書いた 物は 残す（消す ときは「取り消す」）
+    <Sheet title="tmemo.typeTitle" onClose={() => void finish()} testid="tmemo-typing">
       {noMic && (
         <p className="rounded-xl bg-[#8a4b00] px-3 py-2 text-sm font-bold text-white">
           <RubyText text={t("tmemo.noMic")} />
         </p>
       )}
+      <textarea
+        ref={area}
+        className="min-h-24 w-full shrink-0 rounded-xl border-2 border-[#b9c7dc] p-3 text-base"
+        aria-label={t("tmemo.typeTitle")}
+        placeholder={t("tmemo.typeHint")}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        data-testid="tmemo-text"
+      />
+      {how && (
+        <p className="text-cocoa text-sm font-bold" data-testid="tmemo-dictate">
+          <RubyText text={t(how)} />
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {QUICK.map((k) => {
+          const on = picks.includes(k);
+          return (
+            <button
+              key={k}
+              type="button"
+              className={`btn min-h-11 px-3 text-sm ${on ? "btn-primary" : "btn-sub"}`}
+              aria-pressed={on}
+              onClick={() => setPicks((s) => (on ? s.filter((x) => x !== k) : [...s, k]))}
+              data-testid={`tmemo-${k.slice(6)}`}
+            >
+              <RubyText text={t(k)} />
+            </button>
+          );
+        })}
+      </div>
       {src && (
         <MarkPicture
           src={src}
@@ -510,40 +583,11 @@ function Typing({
           }}
         />
       )}
-      <div className="flex flex-wrap gap-2">
-        {QUICK.map((k) => {
-          const word = t(k);
-          const on = text.includes(word);
-          return (
-            <button
-              key={k}
-              type="button"
-              className={`btn min-h-11 px-3 text-sm ${on ? "btn-primary" : "btn-sub"}`}
-              aria-pressed={on}
-              onClick={() => add(word)}
-              data-testid={`tmemo-${k.slice(6)}`}
-            >
-              <RubyText text={word} />
-            </button>
-          );
-        })}
-      </div>
-      <textarea
-        className="min-h-20 w-full rounded-xl border-2 border-[#b9c7dc] p-3 text-base"
-        aria-label={t("tmemo.typeTitle")}
-        placeholder={t("tmemo.typeHint")}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        data-testid="tmemo-text"
-      />
       <button
         type="button"
         className="btn btn-primary sticky bottom-0 min-h-11"
-        disabled={saving || !(text.trim() || marked)}
-        onClick={async () => {
-          setSaving(true);
-          await onSave(text.trim(), (await make.current?.().catch(() => null)) ?? null);
-        }}
+        disabled={saving || !(note || marked)}
+        onClick={() => void finish()}
         data-testid="tmemo-text-save"
       >
         <RubyText text={t("tmemo.save")} />

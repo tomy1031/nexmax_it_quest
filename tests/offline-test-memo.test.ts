@@ -1,3 +1,4 @@
+import { dictationHint } from "@/lib/test-memo/dictation";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { finishedSection, useSeen } from "@/app/test-memo/seen";
@@ -155,6 +156,17 @@ it("使った 字の 形だけを 絵に 入れる", () => {
   expect(rangeHas("U+4E00-4E7F, U+41", chars)).toBe(true);
   expect(rangeHas("U+4E00-4E7F", chars)).toBe(false);
   expect(rangeHas("", chars)).toBe(true);
+});
+
+describe("端末の 音声入力の 始め方", () => {
+  const mac =
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15";
+  it("iPad は Mac と 名乗るので、指で さわれるかで 分ける", () => {
+    expect(dictationHint({ userAgent: mac, maxTouchPoints: 5 })).toBe("tmemo.dictateTouch");
+    expect(dictationHint({ userAgent: mac, maxTouchPoints: 0 })).toBe("tmemo.dictateMac");
+    expect(dictationHint({ userAgent: "iPhone", maxTouchPoints: 5 })).toBe("tmemo.dictateTouch");
+    expect(dictationHint({ userAgent: "Windows NT 10.0", maxTouchPoints: 10 })).toBeNull();
+  });
 });
 
 describe("合格に して 進む", () => {

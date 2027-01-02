@@ -331,6 +331,46 @@ test("機内の Wi-Fi の ように 返事が 来ない 所でも、2回目か�
     await page.getByTestId("tmemo-text-save").click();
     await expect(page.getByTestId("tmemo-saved")).toBeVisible();
 
+    // 端末の 音声入力: キーを 押さずに 字だけが 入る。とちゅうの 文は 入れかわる
+    await page.getByTestId("tmemo-main").click();
+    const area = page.getByTestId("tmemo-text");
+    await expect(area).toBeFocused({ timeout: 40_000 });
+    const ime = await page.context().newCDPSession(page);
+    for (const text of ["このぶぶん", "この 部分の 説明が", "この 部分の 説明が 長い です"])
+      await ime.send("Input.imeSetComposition", {
+        text,
+        selectionStart: text.length,
+        selectionEnd: text.length,
+      });
+    await ime.send("Input.insertText", { text: "この 部分の 説明が 長い です" });
+    await expect(area).toHaveValue("この 部分の 説明が 長い です");
+    // 話した 文に ある ことばは、ことばの ボタンと まざらない
+    await expect(page.getByTestId("tmemo-q4")).toHaveAttribute("aria-pressed", "false");
+    await page.getByTestId("tmemo-q1").click();
+    await page.getByTestId("tmemo-q4").click();
+    await page.getByTestId("tmemo-q4").click();
+    await expect(area).toHaveValue("この 部分の 説明が 長い です");
+    await page.screenshot({ path: "e2e-screens/offline-memo-dictate.png" });
+    // 外を 押して とじても 残る
+    await page.getByTestId("tmemo-typing").click({ position: { x: 3, y: 3 } });
+    await expect(page.getByTestId("tmemo-typing")).toBeHidden();
+    const notes = () =>
+      page.evaluate(() =>
+        Object.values(
+          JSON.parse(localStorage.getItem("nexmax-it-quest:test-memo-copy") ?? "{}") as Record<
+            string,
+            { note: string }
+          >,
+        ).map((m) => m.note),
+      );
+    expect(await notes()).toContain("字が 小さい この 部分の 説明が 長い です");
+    // 書いて いる とちゅうで アプリが 止まっても、そこまでは 残る
+    await page.getByTestId("tmemo-main").click();
+    await expect(area).toBeFocused({ timeout: 40_000 });
+    await ime.send("Input.insertText", { text: "とちゅうの 文" });
+    await expect.poll(notes).toContain("とちゅうの 文");
+    await page.reload();
+
     // 場面の 一覧から 開く。さいごまで 進めた 場面には しるしが 付く
     await menu(page, "tmemo-to-scenes");
     await page.getByTestId("tmemo-stage-denwa").click();
@@ -368,8 +408,8 @@ test("機内の Wi-Fi の ように 返事が 来ない 所でも、2回目か�
   server = await startOfflineServer({ dir, port: PORT, base: BASE });
   await page.goto(`${HOME}admin/offline`);
   await expect(page.getByTestId("offline-lost")).toBeVisible({ timeout: 90_000 });
-  await expect(page.getByTestId("memo-lost")).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByTestId("memo-note")).toHaveValue("字が 小さい");
+  await expect(page.getByTestId("memo-lost")).toHaveCount(3, { timeout: 30_000 });
+  await expect(page.getByTestId("memo-note").last()).toHaveValue("字が 小さい");
 });
 
 test("準備を 続けながら ほかの 画面へ 進めて、ネットが 切れても 読み直しても 続きから 入る", async ({
