@@ -4,12 +4,13 @@ import { Ask } from "@/app/test-memo/Ask";
 import { MemoCard } from "@/app/test-memo/MemoCard";
 import { Alert, P } from "@/app/test-memo/parts";
 import { useAuth } from "@/lib/auth";
-import { exportMemos, exportVoices } from "@/lib/test-memo/export";
+import { exportMemos, exportVoices, memosText } from "@/lib/test-memo/export";
 import {
   loadMemos,
   patchMemo,
   stateOf,
   useMemos,
+  visible,
   type Memo,
   type MemoState,
 } from "@/lib/test-memo/memo";
@@ -52,7 +53,8 @@ function markSaved(ids: readonly string[]): void {
 
 /** 取った メモの 一覧。準備の 画面と、遊んで いる 画面の 上の 窓で 同じ 物を 出す（窓では、ファイルに まとめる 所を 出さない）。 */
 export function MemoList({ brief = false }: { brief?: boolean }) {
-  const { list: all, loaded, failed } = useMemos();
+  const { list: every, loaded, failed } = useMemos();
+  const all = visible(every);
   const [tab, setTab] = useState<MemoState>("todo");
   const [dropped, setDropped] = useState<Memo | null>(null);
   const sync = useSync((s) => s.step);
@@ -63,6 +65,7 @@ export function MemoList({ brief = false }: { brief?: boolean }) {
   const [message, setMessage] = useState<UiKey | null>(null);
   const [made, setMade] = useState<Made[]>([]);
   const [asking, setAsking] = useState(false);
+  const [copied, setCopied] = useState(false);
   const alive = useRef(true);
 
   useEffect(() => {
@@ -106,7 +109,7 @@ export function MemoList({ brief = false }: { brief?: boolean }) {
         if (bad) setMessage(TR_ERR[bad]);
         setStep(t("offline.exporting"));
       }
-      const now = useMemos.getState().list.filter((m) => stateOf(m) === "todo");
+      const now = visible(useMemos.getState().list).filter((m) => stateOf(m) === "todo");
       const parts = kind === "review" ? await exportMemos(now) : await exportVoices(now);
       const stamp = new Date().toISOString().slice(0, 16).replaceAll(/[-:]/g, "").replace("T", "-");
       setMade(
@@ -206,7 +209,6 @@ export function MemoList({ brief = false }: { brief?: boolean }) {
                   </button>
                 )}
               </div>
-              {message && <Alert k={message} testid="offline-message" />}
               {asking && (
                 <Ask
                   text={t("offline.exportedAsk", { n: saved.length })}
@@ -221,6 +223,7 @@ export function MemoList({ brief = false }: { brief?: boolean }) {
               )}
             </>
           )}
+          {message && <Alert k={message} testid="offline-message" />}
           <div className="seg self-start" role="group" aria-label={t("offline.tabs")}>
             {TABS.map(([id, label]) => (
               <button
@@ -235,6 +238,21 @@ export function MemoList({ brief = false }: { brief?: boolean }) {
               </button>
             ))}
           </div>
+          {tab === "todo" && list.length > 0 && (
+            <button
+              type="button"
+              className="btn btn-sub min-h-11 self-start text-sm"
+              onClick={() =>
+                void navigator.clipboard.writeText(memosText(list)).then(
+                  () => setCopied(true),
+                  () => setMessage("offline.copyFail"),
+                )
+              }
+              data-testid="memo-copy"
+            >
+              <RubyText text={t(copied ? "offline.copied" : "offline.copy")} />
+            </button>
+          )}
           {shown.length === 0 && <P k="offline.tabNone" />}
           <ul className="flex flex-col gap-3">
             {[...shown].reverse().map((m) => (

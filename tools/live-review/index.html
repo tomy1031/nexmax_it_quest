@@ -704,6 +704,15 @@
       .hidden {
         display: none !important;
       }
+
+      /* アプリの中で開いたとき：キーは設定画面の物、一覧はアプリ側の物を使う */
+      [data-host] .key-field,
+      [data-host] .list-col {
+        display: none;
+      }
+      [data-host] .workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
     </style>
   </head>
   <body>
@@ -735,7 +744,7 @@
         <!-- 左カラム：設定・画面プレビュー・操作・会話 -->
         <section class="col">
           <div id="settingsCard" class="card">
-            <div class="field">
+            <div class="field key-field">
               <label for="apiKeyInput"
                 >Gemini API キー（このブラウザの中だけに保存・無料枠キーでOK）</label
               >
@@ -856,7 +865,7 @@
         </section>
 
         <!-- 右カラム：修正箇所リスト・書き出し -->
-        <section class="col">
+        <section class="col list-col">
           <div class="card issues-card">
             <div class="card-header">
               <h2 class="card-title">修正箇所リスト（<span id="issueCount">0</span>件）</h2>
@@ -909,6 +918,11 @@
         ];
         const WS_BASE =
           "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent";
+        // アプリの中で開いたとき（src/lib/test-memo/review-host.ts）。ローカル版では null
+        const host =
+          document.documentElement.dataset.host === undefined
+            ? null
+            : window.parent.__reviewHost || null;
         const IN_RATE = 16000;
         const OUT_RATE = 24000;
         const STORAGE_KEY_API = "nexmax_live_review_api_key_v1";
@@ -1157,7 +1171,7 @@
         function loadSavedState() {
           try {
             const savedKey = localStorage.getItem(STORAGE_KEY_API);
-            if (savedKey) apiKeyInput.value = savedKey;
+            if (savedKey && !host) apiKeyInput.value = savedKey;
             const savedPrefs = JSON.parse(localStorage.getItem(STORAGE_KEY_PREFS) || "null");
             if (savedPrefs) {
               if (savedPrefs.model) modelSelect.value = savedPrefs.model;
@@ -1165,7 +1179,9 @@
               if (savedPrefs.frameMode) frameModeSelect.value = savedPrefs.frameMode;
               if (savedPrefs.talkMode) talkModeSelect.value = savedPrefs.talkMode;
             }
-            const savedItems = JSON.parse(localStorage.getItem(STORAGE_KEY_ITEMS) || "[]");
+            const savedItems = host
+              ? []
+              : JSON.parse(localStorage.getItem(STORAGE_KEY_ITEMS) || "[]");
             if (Array.isArray(savedItems)) items = savedItems;
           } catch {
             // 読み込めない環境でも続行
@@ -1191,6 +1207,7 @@
         }
 
         function saveItems() {
+          if (host) return;
           try {
             localStorage.setItem(STORAGE_KEY_ITEMS, JSON.stringify(items));
           } catch {
@@ -1513,7 +1530,7 @@
 
         function connectWebSocket(isReconnect = false) {
           if (!running) return;
-          const apiKey = apiKeyInput.value.trim();
+          const apiKey = host ? host.key() : apiKeyInput.value.trim();
           if (!apiKey) {
             showToast("Gemini API キーを入力してください。");
             stopSession();
@@ -1804,7 +1821,7 @@
 
         // ── セッション開始 / 終了 ──────────────────────────
         async function startSession() {
-          const apiKey = apiKeyInput.value.trim();
+          const apiKey = host ? host.key() : apiKeyInput.value.trim();
           if (!apiKey) {
             showToast("先に Gemini API キーを入力してください。");
             apiKeyInput.focus();
@@ -2050,10 +2067,16 @@
             screenshot,
           };
           items.push(item);
+          host?.add({ ...item, said: lastUserWords() });
           saveItems();
           renderIssues();
           issuesList.scrollTop = issuesList.scrollHeight;
           return { ...item, number: items.length };
+        }
+
+        function lastUserWords() {
+          const all = transcriptLog.querySelectorAll(".msg.user .body");
+          return all.length ? all[all.length - 1].textContent.trim() : "";
         }
 
         function updateLastFixItem(args) {
@@ -2063,6 +2086,7 @@
           if (args.summary) last.summary = String(args.summary);
           if (args.detail) last.detail = String(args.detail);
           if (["高", "中", "低"].includes(args.priority)) last.priority = args.priority;
+          host?.update({ ...last });
           saveItems();
           renderIssues();
           return { ...last, number: items.length };

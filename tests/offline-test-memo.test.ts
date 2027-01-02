@@ -7,9 +7,17 @@ import { finishedSection, useSeen } from "@/app/test-memo/seen";
 import { checkPass, markOffline, PASS_DAYS, SEEN_MS, wasOffline } from "@/lib/offline/pass";
 import { missingFiles } from "@/lib/offline/prepare";
 import { safeLoginDestination } from "@/lib/login-return";
-import { inStageOrder, memoMarkdown, splitBySize } from "@/lib/test-memo/export";
+import { inStageOrder, memoMarkdown, memosText, splitBySize } from "@/lib/test-memo/export";
 import { findById, pickTexts } from "@/lib/test-memo/inside";
-import { withCopies, type Memo, type MemoState } from "@/lib/test-memo/memo";
+import {
+  spotAt,
+  unheard,
+  visible,
+  withCopies,
+  type Memo,
+  type MemoState,
+  type Spot,
+} from "@/lib/test-memo/memo";
 import { rangeHas } from "@/lib/test-memo/picture";
 import { nextSection, skipTarget } from "@/lib/test-memo/skip";
 import { crc32, makeZip } from "@/lib/test-memo/zip";
@@ -129,6 +137,22 @@ describe("まとめた 文", () => {
     expect(md).toContain("右下");
     expect(md).not.toContain("まだ 文字に して いません");
   });
+  it("AIの まとめ・話した とおりの 言葉・開ける 住所を、分けて 出す", () => {
+    const url = "https://example.com/stage/mail?from=s";
+    const md = memoMarkdown(
+      memo({
+        title: "字が 小さい",
+        want: "大きく する",
+        heard: "字 小さいね",
+        where: { path: "/", url },
+      }),
+      [],
+    );
+    for (const x of ["字が 小さい", "大きく する", "字 小さいね", url]) expect(md).toContain(x);
+    expect(memosText([memo({ heard: "あ" }), memo({ id: "n", heard: "い" })])).not.toContain(
+      "<details>",
+    );
+  });
   it("取った 順では なく、ステージと 場面の 順に ならべる", () => {
     const at = (no: number, stageId?: string, sectionId?: string) =>
       memo({ no, at: no, where: { path: "/", stageId, sectionId } });
@@ -196,10 +220,43 @@ describe("メモを DB と 合わせる", () => {
     expect(row.memo).not.toHaveProperty("sent");
     expect((await rowOf({ ...base, state: "done" }, [shot])).shots).toBeNull();
   });
+  it("1件ずつに 分けた 録音の もとは 送らない。先に 送って いれば「やらない」に する", async () => {
+    const tape = { ...memo("t", 5), split: true, screen: "", spots: [], said: "a", heardTo: 3 };
+    expect(planSync([tape], []).push).toEqual([]);
+    const sent = planSync([tape], [{ id: "t", rev: 9, state: "todo" }]);
+    expect(sent.push).toEqual([tape]);
+    expect(planSync([tape], [{ id: "t", rev: 9, state: "gone" }]).push).toEqual([]);
+    const row = await rowOf(tape, [new Blob(["x"])]);
+    expect(row).toMatchObject({ state: "gone", shots: null });
+    for (const k of ["spots", "said", "heardTo", "tape"]) expect(row.memo).not.toHaveProperty(k);
+  });
   it("細切れで 届いた 日本語を つなぐ", () => {
     expect(joinHeard(" この ボタン は 小さい です。 OK button ")).toBe(
       "このボタンは小さいです。 OK button",
     );
+  });
+});
+
+describe("つけっぱなしの 録音", () => {
+  it("まだ 聞いて いない 所が ある 物だけ、あとで 聞く", () => {
+    expect(unheard(memo())).toBe(true);
+    expect(unheard(memo({ heard: "あ" }))).toBe(false);
+    expect(unheard(memo({ ms: 9000, heardTo: 3000, heard: "あ", split: true }))).toBe(true);
+    expect(unheard(memo({ ms: 9000, heardTo: 8800, split: true }))).toBe(false);
+    // とちゅうで 止まった 録音は 長さが 分からない
+    expect(unheard(memo({ ms: 0, heardTo: 3000, split: true }))).toBe(true);
+    expect(unheard(memo({ tape: "t" }))).toBe(false);
+    expect(unheard(memo({ state: "gone" }))).toBe(false);
+  });
+  it("録音の もとは 一覧に 出さない", () => {
+    expect(visible([memo({ id: "t", split: true }), memo({ id: "p", tape: "t" })])).toHaveLength(1);
+  });
+  it("話し始めた ときに 見て いた 画面を 選ぶ", () => {
+    const spots = [0, 10_000, 20_000].map((ms, shot) => ({ ms, shot }) as Spot);
+    expect(spotAt(spots, 0)?.shot).toBe(0);
+    expect(spotAt(spots, 9000)?.shot).toBe(1);
+    expect(spotAt(spots, 15_000)?.shot).toBe(1);
+    expect(spotAt([], 5)).toBeUndefined();
   });
 });
 
