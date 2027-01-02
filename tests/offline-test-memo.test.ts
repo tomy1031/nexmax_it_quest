@@ -165,6 +165,7 @@ describe("合格に して 進む", () => {
     wordPreview: null,
     wordCheck: null,
     tip: null,
+    ended: false,
   };
   afterEach(() => void (waits.next = null));
   it("いま 待って いる 物を 選ぶ", () => {
@@ -172,8 +173,9 @@ describe("合格に して 進む", () => {
     expect(skipTarget({ ...s, waitingFor: "go" })).toBe("wait");
     expect(skipTarget({ ...s, panel: { id: "ticket" }, waitingFor: "go" })).toBe("panel");
     expect(skipTarget({ ...s, choice: { prompt: "", options: [] } })).toBe("choice");
-    // 修了証は とばさない（とばすと、何も 押せない 場面に 残る）
-    expect(skipTarget({ ...s, panel: { id: "certificate" } })).toBeNull();
+    // 終わった あとの 画面は とばさない（とばすと、何も 押せない 場面に 残る）
+    expect(skipTarget({ ...s, ended: true, panel: { id: "certificate" } })).toBeNull();
+    expect(skipTarget({ ...s, ended: true, panel: { id: "food-book" } })).toBeNull();
     waits.next = () => undefined;
     expect(skipTarget(s)).toBe("next");
   });
@@ -272,14 +274,14 @@ it("声と 絵が 端末から 消えても、メモの 場所と 文は もど�
 
 describe("確かめた 場面の しるし", () => {
   const ids = ["s1", "s2", "s3"];
-  const at = (sectionId: string, panel?: string, stageId = "x") => ({ stageId, sectionId, panel });
-  it("先の 場面へ 進んだ・修了証が 出た ときだけ、終わった 場面を 返す", () => {
+  const at = (sectionId: string, ended = false, stageId = "x") => ({ stageId, sectionId, ended });
+  it("先の 場面へ 進んだ・台本が 終わった ときだけ、終わった 場面を 返す", () => {
     expect(finishedSection(at("s1"), at("s2"), ids)).toEqual({ stageId: "x", sectionId: "s1" });
-    expect(finishedSection(at("s3"), at("s3", "certificate"), ids)?.sectionId).toBe("s3");
+    expect(finishedSection(at("s3"), at("s3", true), ids)?.sectionId).toBe("s3");
     // もどった・別の ステージを 開いた・まだ 始まって いない
     expect(finishedSection(at("s2"), at("s1"), ids)).toBeNull();
-    expect(finishedSection(at("s1"), at("s2", undefined, "y"), ids)).toBeNull();
-    expect(finishedSection(at("", undefined, ""), at("s1"), ids)).toBeNull();
+    expect(finishedSection(at("s1"), at("s2", false, "y"), ids)).toBeNull();
+    expect(finishedSection(at("", false, ""), at("s1"), ids)).toBeNull();
     expect(finishedSection(at(""), at("s1"), ids)).toBeNull();
   });
   it("付ける・取る", () => {

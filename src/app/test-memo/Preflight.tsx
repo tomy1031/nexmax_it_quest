@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useAuth } from "@/lib/auth";
 import { useMemoMode } from "@/app/test-memo/mode";
 import { checkReady, type ReadyItem } from "@/lib/offline/ready";
 import { t, type UiKey } from "@/lib/t";
@@ -26,7 +25,6 @@ const HELP: Record<ReadyItem["id"], UiKey> = {
 
 /** 出発の 前の 確かめ。1回 押すと、ネットの 無い 所で 使えるかを 1つずつ 本当に ためす。 */
 export function Preflight() {
-  const offline = useAuth((s) => s.offline);
   const debug = useMemoMode((s) => s.on);
   const [items, setItems] = useState<ReadyItem[] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -43,7 +41,7 @@ export function Preflight() {
         onClick={async () => {
           setBusy(true);
           setItems(null);
-          setItems(await checkReady({ offline, debug }));
+          setItems(await checkReady(debug));
           setBusy(false);
         }}
         data-testid="preflight-start"

@@ -194,7 +194,11 @@ test("準備した 管理者の 端末は、ネットが 無くても 開けて�
   await p.goto(`${HOME}admin/offline`);
   const cards = p.getByTestId("memo-card");
   await expect(cards).toHaveCount(3, { timeout: 30_000 });
-  for (let i = 0; i < 3; i += 1) await expect(cards.nth(i)).not.toHaveAttribute("data-shots", "0");
+  // 絵は、見えて いる カードだけ 読む
+  for (let i = 0; i < 3; i += 1) {
+    await cards.nth(i).scrollIntoViewIfNeeded();
+    await expect(cards.nth(i)).not.toHaveAttribute("data-shots", "0");
+  }
   await expect(cards.nth(1).getByTestId("memo-note")).toHaveValue("ボタンを 大きく したい");
   await cards.nth(0).getByTestId("memo-hear").click();
   await expect

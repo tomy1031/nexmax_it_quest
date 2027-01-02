@@ -14,13 +14,16 @@ export const useSeen = create<{
   persist(
     (set) => ({
       seen: {},
-      mark: (stageId, sectionId, on) =>
+      mark: (stageId, sectionId, on) => {
+        // 2つの タブで 開いて いても、ほかの タブの しるしを 消さない
+        void useSeen.persist?.rehydrate();
         set((s) => {
           const key = seenKey(stageId, sectionId);
           if (Boolean(s.seen[key]) === on) return s;
           const { [key]: _, ...rest } = s.seen;
           return { seen: on ? { ...rest, [key]: Date.now() } : rest };
-        }),
+        });
+      },
     }),
     { name: "nexmax-it-quest:test-seen", storage: createJSONStorage(() => localStorage) },
   ),
@@ -29,10 +32,10 @@ export const useSeen = create<{
 interface At {
   stageId: string;
   sectionId: string;
-  panel: string | undefined;
+  ended: boolean;
 }
 
-/** 場面を さいごまで 進めたか（同じ ステージの 次の 場面へ 進んだ・修了証が 出た）。 */
+/** 場面を さいごまで 進めたか（同じ ステージの 次の 場面へ 進んだ・台本が 終わった）。 */
 export function finishedSection(
   was: At,
   now: At,
@@ -42,6 +45,6 @@ export function finishedSection(
   const end =
     was.sectionId !== now.sectionId
       ? ids.indexOf(now.sectionId) > ids.indexOf(was.sectionId) && ids.includes(was.sectionId)
-      : was.panel !== "certificate" && now.panel === "certificate";
+      : !was.ended && now.ended;
   return end ? { stageId: was.stageId, sectionId: was.sectionId } : null;
 }

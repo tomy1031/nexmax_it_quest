@@ -101,8 +101,8 @@ export function missingFiles(list: OfflineList, have: Record<string, string>): O
   return rest.sort((a, b) => page(a) - page(b));
 }
 
-async function readList(): Promise<OfflineList> {
-  const res = await fetch(LIST_URL, { cache: "no-store" });
+async function readList(signal?: AbortSignal): Promise<OfflineList> {
+  const res = await fetch(LIST_URL, { cache: "no-store", signal });
   if (!res.ok) throw new Error("list");
   return (await res.json()) as OfflineList;
 }
@@ -159,7 +159,9 @@ export async function countKept(online: boolean): Promise<{ all: boolean; fresh:
     Boolean(saved.version && worker) &&
     names.length > 0 &&
     names.every((n) => inside.has(new URL(fileUrl(n), window.location.href).pathname));
-  const now = online && navigator.onLine ? await readList().catch(() => null) : null;
+  // 返事の 来ない 所では、少し 待って「分からない」に する
+  const now =
+    online && navigator.onLine ? await readList(AbortSignal.timeout(6000)).catch(() => null) : null;
   return { all, fresh: now ? now.version === saved.version : null };
 }
 

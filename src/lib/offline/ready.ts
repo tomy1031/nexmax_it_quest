@@ -29,15 +29,15 @@ async function micOk(): Promise<boolean> {
   }
 }
 
-export async function checkReady(now: { offline: boolean; debug: boolean }): Promise<ReadyItem[]> {
-  const kept = await countKept(!now.offline);
+export async function checkReady(debug: boolean): Promise<ReadyItem[]> {
+  const kept = await countKept(true);
   return [
     { id: "files", ok: kept.all },
     // ネットの 無い 所では、新しい 版が あるかは 分からない
     ...(kept.fresh === null ? [] : [{ id: "fresh" as const, ok: kept.fresh }]),
     { id: "pass", ok: Boolean(readPass()) },
     { id: "keep", ok: await askKeep() },
-    { id: "memo", ok: now.debug },
+    { id: "memo", ok: debug },
     { id: "mic", ok: await micOk() },
     { id: "picture", ok: (await takePicture()).kind === "full" },
   ];

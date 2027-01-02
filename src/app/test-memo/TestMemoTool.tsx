@@ -209,7 +209,7 @@ export function TestMemoTool() {
         const of = (s: typeof now) => ({
           stageId: s.stageId,
           sectionId: s.sectionId,
-          panel: s.panel?.id,
+          ended: s.ended,
         });
         const ids = ADMIN_STAGES.find((x) => x.id === now.stageId)?.sections.map((x) => x.id) ?? [];
         const end = finishedSection(of(was), of(now), ids);
@@ -330,7 +330,15 @@ function Floating({
   note: React.ReactNode;
 }) {
   const { x, y, write, set } = useMemoMode();
-  const canSkip = usePlay((s) => Boolean(skipTarget(s)));
+  // 「つぎへ」を 待って いるかは 画面の 状態に 出ないので、ときどき 見に 行く
+  const [canSkip, setCanSkip] = useState(false);
+  useEffect(() => {
+    const timer = window.setInterval(
+      () => setCanSkip(Boolean(skipTarget(usePlay.getState()))),
+      200,
+    );
+    return () => window.clearInterval(timer);
+  }, []);
   const playing = /\/stage\//.test(useLocation()[0]);
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const moved = useRef(false);
@@ -530,7 +538,7 @@ function Typing({
       />
       <button
         type="button"
-        className="btn btn-primary min-h-11"
+        className="btn btn-primary sticky bottom-0 min-h-11"
         disabled={saving || !(text.trim() || marked)}
         onClick={async () => {
           setSaving(true);
