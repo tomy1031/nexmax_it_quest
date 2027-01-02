@@ -600,6 +600,69 @@ test("端末の 記録が 読めなく なっても・消えても、入れた �
   server!.slow.ms = 0;
   await expect(page.getByTestId("offline-ready")).toBeVisible({ timeout: 180_000 });
   expect(times()).toBeLessThan(40);
+
+  // 全部 入れた あと: 記録が 古い・消えた ときも、何も 取り直さない（押さなくても「準備できました」）
+  const old = async (how: "idb" | "both" | "half") => {
+    await page.evaluate(async (how) => {
+      const db = await new Promise<IDBDatabase>((ok, ng) => {
+        const r = indexedDB.open("nexmax-it-quest-test", 1);
+        r.onsuccess = () => ok(r.result);
+        r.onerror = () => ng(r.error);
+      });
+      const tx = db.transaction("state", "readwrite");
+      const s = tx.objectStore("state");
+      if (how === "half") {
+        const get = s.get("prepare");
+        get.onsuccess = () => {
+          const v = get.result as { have: Record<string, string> };
+          const have = Object.fromEntries(Object.entries(v.have).slice(0, 9000));
+          s.put({ version: null, doneAt: null, have }, "prepare");
+        };
+      } else s.clear();
+      await new Promise((ok) => (tx.oncomplete = ok));
+      db.close();
+      if (how !== "idb") await caches.delete("nexmax-offline-progress");
+    }, how);
+    const audio = () => server!.asked.filter((x) => x.includes("/audio/")).length;
+    const was = audio();
+    await page.reload();
+    await expect(page.getByTestId("offline-ready")).toBeVisible({ timeout: 60_000 });
+    expect(audio() - was).toBeLessThan(5);
+  };
+  await old("half");
+  await old("idb");
+  await old("both");
+
+  // 新しい 版: ちがう 1つだけ 取る
+  await page.evaluate(async () => {
+    const cache = await caches.open("nexmax-offline-progress");
+    const r = (await cache.keys())[0]!;
+    const v = (await (await cache.match(r))!.json()) as {
+      version: string;
+      at: number;
+      have: Record<string, string>;
+    };
+    v.version = "old";
+    v.at = Date.now() + 1000;
+    v.have["credits.txt"] = "old";
+    await cache.put(r, new Response(JSON.stringify(v)));
+  });
+  await page.reload();
+  await expect(page.getByTestId("offline-stale")).toBeVisible({ timeout: 30_000 });
+  server!.asked.length = 0;
+  await page.getByTestId("offline-start").click();
+  await expect(page.getByTestId("offline-stale")).toHaveCount(0, { timeout: 30_000 });
+  await expect(page.getByTestId("offline-ready")).toBeVisible();
+  expect(server!.asked.filter((x) => x.includes("/audio/"))).toEqual([]);
+
+  // プライベートの タブ（Safari）では、入れる 前に 知らせる
+  await page.addInitScript(() => {
+    navigator.storage.getDirectory = () =>
+      Promise.reject(new Error("The operation failed for an unknown transient reason."));
+  });
+  await page.reload();
+  await expect(page.getByTestId("offline-private")).toBeVisible({ timeout: 30_000 });
+  await page.screenshot({ path: "e2e-screens/offline-private.png" });
 });
 
 test("「止める」を 押したら、読み直しても 自分では 始めない", async ({ page }) => {

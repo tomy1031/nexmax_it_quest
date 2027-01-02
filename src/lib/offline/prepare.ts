@@ -44,6 +44,8 @@ interface Saved {
   doneAt: number | null;
   /** 入れた 物 → 中身の しるし。 */
   have: Record<string, string>;
+  /** 書いた 時刻（2か所に 残すので、新しい 方を 使う）。 */
+  at?: number;
 }
 
 export type PrepareState =
@@ -51,8 +53,9 @@ export type PrepareState =
   /** lost: 前に 全部 入れたのに、無く なって いる（端末の 空きが 少ないと、ブラウザが 消す）。 */
   | { step: "none"; lost?: boolean }
   /** とちゅうまで 入って いる。 */
-  | { step: "partial"; lost?: boolean; done: number; total: number }
-  | { step: "ready"; doneAt: number; stale: boolean }
+  | { step: "partial"; lost?: boolean; done: number; total: number; left?: number }
+  /** left: 新しい 版との ちがい（stale の とき。入れ直すのは この 分だけ）。 */
+  | { step: "ready"; doneAt: number; stale: boolean; left?: number }
   | { step: "working"; done: number; total: number }
   /** ネットを 待って いる（つながると、自分で 続ける）。 */
   | { step: "waiting"; done: number; total: number }
@@ -66,6 +69,9 @@ export const usePrepare = create<{ state: PrepareState; erased: boolean }>(() =>
 const set = (state: PrepareState) => usePrepare.setState({ state });
 
 const KEY = "prepare";
+/** 進み具合の 覚え書きは、ファイルと 同じ 所（Cache Storage）にも 置く。IndexedDB だけが 書けない iPad が ある。 */
+const NOTE_NAME = "nexmax-offline-progress";
+const NOTE_URL = `${BASE_URL}__prepare-progress`;
 
 /** 前に どこまで 入ったか（画面を 読み直した すぐ あとにも、0 に 見せない）。 */
 const GOT_KEY = "nexmax-it-quest:offline-got";
@@ -155,7 +161,7 @@ export async function checkPrepared(): Promise<void> {
     set({ step: "ready", doneAt, stale: false });
     const now = navigator.onLine ? await readList().catch(() => null) : null;
     if (now && now.version !== version && usePrepare.getState().state.step === "ready")
-      set({ step: "ready", doneAt, stale: true });
+      set({ step: "ready", doneAt, stale: true, left: sizeOf(missingFiles(now, saved.have)) });
     return;
   }
   // 進み具合の 記録も いっしょに 消えるので、別の 所に 置いた 印で 分かる
@@ -164,6 +170,23 @@ export async function checkPrepared(): Promise<void> {
   const some = inside > 0;
   const lost = erased(inside) || (hadAll() && !(some && !saved.version));
   set(some ? { step: "partial", lost, ...lastGot() } : { step: "none", lost });
+  if (some && navigator.onLine) await measure(lost).catch(() => undefined);
+}
+
+const sizeOf = (files: readonly OfflineFile[]) => files.reduce((n, f) => n + f[1], 0);
+
+/** とちゅうの とき、あと どれだけ 足りないかを、入って いる 物から 量る（ファイルは 取りに 行かない）。 */
+async function measure(lost: boolean): Promise<void> {
+  const list = await readList(AbortSignal.timeout(15_000));
+  const saved = await readSaved();
+  await settle(list, saved, new AbortController().signal);
+  if (isPreparing()) return;
+  await writeSaved(saved);
+  known = saved;
+  const total = sizeOf(list.files);
+  const left = sizeOf(missingFiles(list, saved.have));
+  setGot({ done: total - left, total });
+  set({ step: "partial", lost, done: total - left, total, left });
 }
 
 const HAD_KEY = "nexmax-it-quest:offline-had";
@@ -208,6 +231,25 @@ async function recover(
     }
   };
   await Promise.all(Array.from({ length: 8 }, work));
+}
+
+/** 記録を、端末に 本当に 入って いる 物に 合わせる。 */
+async function settle(
+  list: OfflineList,
+  saved: Saved,
+  signal: AbortSignal,
+  found: (f: OfflineFile) => void = () => undefined,
+): Promise<void> {
+  const inside = await insideNames();
+  for (const name of Object.keys(saved.have))
+    if (!inside.has(pathOf(name))) delete saved.have[name];
+  const unsure = missingFiles(list, saved.have).filter(
+    (f) => inside.has(pathOf(f[0])) && !saved.have[f[0]],
+  );
+  await recover(await caches.open(CACHE_NAME), unsure, signal, (f) => {
+    saved.have[f[0]] = f[2];
+    found(f);
+  });
 }
 
 /** 入れた 物が 本当に 全部 あるか（1つずつ 数える）。fresh は いまの 版か（分からなければ null）。 */
@@ -435,8 +477,32 @@ export async function prepareOffline(onDone: () => void = () => undefined): Prom
 
 /** この ページで 分かって いる 進み具合（端末の 記録が 読めない ときに 使う）。 */
 let known: Saved | null = null;
-const readSaved = async () =>
-  (await dbGet<Saved>("state", KEY).catch(() => undefined)) ?? known ?? empty();
+async function readNote(): Promise<Saved | undefined> {
+  const kept = await (await caches.open(NOTE_NAME)).match(NOTE_URL);
+  return kept && ((await kept.json()) as Saved);
+}
+async function readSaved(): Promise<Saved> {
+  const all = await Promise.all([
+    dbGet<Saved>("state", KEY).catch(() => undefined),
+    readNote().catch(() => undefined),
+  ]);
+  const best = [...all, known].reduce<Saved | null>(
+    (a, b) => (b && (!a || (b.at ?? 0) > (a.at ?? 0)) ? b : a),
+    null,
+  );
+  return best ? { ...best, have: { ...best.have } } : empty();
+}
+async function writeSaved(saved: Saved): Promise<void> {
+  saved.at = Date.now();
+  const text = JSON.stringify(saved);
+  await Promise.all([
+    dbPut("state", KEY, JSON.parse(text)).catch(() => undefined),
+    caches
+      .open(NOTE_NAME)
+      .then((c) => c.put(NOTE_URL, new Response(text)))
+      .catch(() => undefined),
+  ]);
+}
 
 /** 残りを 取りに 行く（1回分）。止まった わけを 返す。 */
 async function once(
@@ -447,7 +513,7 @@ async function once(
   let got = lastGot();
   const keep = () => {
     setGot(got);
-    return dbPut("state", KEY, saved).catch(() => undefined);
+    return writeSaved(saved);
   };
   // 画面を 閉じる・別の アプリへ 行く すぐ 前にも 書く
   const leave = () => document.visibilityState === "hidden" && void keep();
@@ -462,21 +528,18 @@ async function once(
       throw new Stop("network");
     });
     const cache = await caches.open(CACHE_NAME);
-    // 端末が 中身を 消した ことが あるので、あるかを 見てから 続ける
-    const inside = await insideNames();
-    for (const name of Object.keys(saved.have))
-      if (!inside.has(pathOf(name))) delete saved.have[name];
-    const total = list.files.reduce((n, f) => n + f[1], 0);
+    // 端末が 中身を 消した ことも、記録だけが 古い ことも ある。入って いる 物を 見てから、足りない 分だけ 取る
+    const had = (await insideNames()).size;
+    const total = sizeOf(list.files);
     const left = () => missingFiles(list, saved.have);
-    let done = total - left().reduce((n, f) => n + f[1], 0);
-    const unsure = left().filter((f) => inside.has(pathOf(f[0])) && !saved.have[f[0]]);
-    await recover(cache, unsure, all.signal, (f) => {
-      saved.have[f[0]] = f[2];
+    let done = total - sizeOf(left());
+    await settle(list, saved, all.signal, (f) => {
       done += f[1];
       if (done > got.done) set({ step: "working", done, total });
     });
+    done = total - sizeOf(left());
     const rest = left();
-    if (erased(inside.size)) usePrepare.setState({ erased: true });
+    if (erased(had)) usePrepare.setState({ erased: true });
     got = { done, total };
     let shown = 0;
     let kept = Date.now();
@@ -551,6 +614,7 @@ export async function removeOffline(): Promise<void> {
   await worker?.unregister();
   await caches.delete(CACHE_NAME);
   await caches.delete(PARTS_NAME);
+  await caches.delete(NOTE_NAME);
   // つながらなかった ときの 覚え書き（public/offline-sw.js）
   await caches.delete("nexmax-offline-state");
   await dbDelete("state", KEY);
