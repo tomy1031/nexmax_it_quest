@@ -33,3 +33,19 @@ export function DotsIcon({ className = "h-5 w-5" }: { className?: string }) {
     </svg>
   );
 }
+
+export function PenIcon({ className = "h-6 w-6" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+      <path d="M4 20l1.2-4.6L15.6 5a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z" />
+    </svg>
+  );
+}
+
+export function SkipIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+      <path d="M4 5.5v13l8-6.5zM12.5 5.5v13l8-6.5z" />
+    </svg>
+  );
+}

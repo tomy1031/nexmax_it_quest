@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createServer, type Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
@@ -70,6 +71,21 @@ const login = async (page: Page, teacher: boolean) => {
       JSON.stringify({ state: { quality: "low", qualityChosen: true, sound: true }, version: 1 }),
     );
   }, fixtureSession);
+};
+/** 機内の Wi-Fi の まね: つながるけれど、何も 返って こない。 */
+const silentNet = async () => {
+  const lines = new Set<Socket>();
+  const net = createServer((c) => {
+    lines.add(c);
+    c.on("error", () => undefined);
+    c.on("close", () => lines.delete(c));
+  });
+  await new Promise<void>((ok) => net.listen(PORT, "localhost", ok));
+  return () =>
+    new Promise<void>((ok) => {
+      net.close(() => ok());
+      for (const c of lines) c.destroy();
+    });
 };
 const workers = (page: Page) =>
   page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length);
@@ -262,6 +278,94 @@ test("準備した 管理者の 端末は、ネットが 無くても 開けて�
   expect(third).toContain("右の ボタンです。");
   // もう 文字に した 声は 送らない
   expect(sent).toHaveLength(2);
+});
+
+test("機内の Wi-Fi の ように 返事が 来ない 所でも、2回目からは 待たずに 開く。字の メモと 場面の 一覧が 使える", async ({
+  page,
+}) => {
+  test.setTimeout(6 * 60_000);
+  await login(page, true);
+  await page.goto(`${HOME}admin/offline`);
+  await page.getByTestId("offline-start").click();
+  await expect(page.getByTestId("offline-ready")).toBeVisible({ timeout: 180_000 });
+  // 出発の 前の 確かめ: たりない 所だけ 教える
+  const result = page.getByTestId("preflight-result");
+  const bad = async () => ((await result.getAttribute("data-bad")) ?? "").split(",");
+  await page.getByTestId("preflight-start").click();
+  await expect(result).toBeVisible({ timeout: 30_000 });
+  expect(await bad()).toContain("memo");
+  await page.getByTestId("offline-memo-switch").click();
+  await page.getByTestId("preflight-start").click();
+  await expect(result).toBeVisible({ timeout: 30_000 });
+  for (const id of ["files", "fresh", "pass", "memo", "mic", "picture"])
+    expect(await bad()).not.toContain(id);
+  await page.screenshot({ path: "e2e-screens/offline-preflight.png" });
+
+  await server!.stop();
+  server = null;
+  const silent = await silentNet();
+  try {
+    const opened = async () => {
+      const from = Date.now();
+      await page.goto(HOME);
+      await expect(page.getByTestId("title-start")).toBeEnabled({ timeout: 40_000 });
+      return Date.now() - from;
+    };
+    await opened();
+    expect(await opened()).toBeLessThan(4500);
+
+    // 大きい ボタンを 字の メモに する。絵に 印を 付けて、ことばを 押すだけで 残る
+    await menu(page, "tmemo-write");
+    await page.getByTestId("tmemo-sheet-close").click();
+    await page.getByTestId("tmemo-main").click();
+    const mark = page.getByTestId("tmemo-mark");
+    await expect(mark).toBeVisible({ timeout: 40_000 });
+    await mark.click({ position: { x: 40, y: 40 } });
+    await expect(mark).toHaveAttribute("data-lines", "1");
+    await page.getByTestId("tmemo-q1").click();
+    await page.screenshot({ path: "e2e-screens/offline-memo-write.png" });
+    await page.getByTestId("tmemo-text-save").click();
+    await expect(page.getByTestId("tmemo-saved")).toBeVisible();
+
+    // 場面の 一覧から 開く。さいごまで 進めた 場面には しるしが 付く
+    await menu(page, "tmemo-to-scenes");
+    await page.getByTestId("tmemo-stage-denwa").click();
+    await page.locator("[data-testid^=tmemo-open-denwa-]").first().click();
+    await expect(page.getByTestId("world")).toBeVisible({ timeout: 60_000 });
+    const first = new URL(page.url()).searchParams.get("from")!;
+    await expect(async () => {
+      if (await page.getByTestId("tmemo-fast").isVisible())
+        await page.getByTestId("tmemo-fast").click({ timeout: 2000 });
+      const seen = await page.evaluate(
+        () => localStorage.getItem("nexmax-it-quest:test-seen") ?? "",
+      );
+      expect(seen).toContain(`denwa/${first}`);
+    }).toPass({ timeout: 120_000, intervals: [200] });
+    await menu(page, "tmemo-to-scenes");
+    await expect(page.getByTestId(`tmemo-seen-denwa-${first}`)).toBeChecked();
+    await page.screenshot({ path: "e2e-screens/offline-scenes.png" });
+
+    // 端末の 空きが 少なくて ブラウザが 消した ときも、メモの 文は もどり、消えた ことが 分かる
+    await page.evaluate(async () => {
+      await caches.delete("nexmax-offline-v1");
+      const db = await new Promise<IDBDatabase>((ok, ng) => {
+        const r = indexedDB.open("nexmax-it-quest-test", 1);
+        r.onsuccess = () => ok(r.result);
+        r.onerror = () => ng(r.error);
+      });
+      const tx = db.transaction(["memos", "files", "state"], "readwrite");
+      for (const s of ["memos", "files", "state"]) tx.objectStore(s).clear();
+      await new Promise((ok) => (tx.oncomplete = ok));
+      db.close();
+    });
+  } finally {
+    await silent();
+  }
+  server = await startOfflineServer({ dir, port: PORT, base: BASE });
+  await page.goto(`${HOME}admin/offline`);
+  await expect(page.getByTestId("offline-lost")).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByTestId("memo-lost")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("memo-note")).toHaveValue("字が 小さい");
 });
 
 test("準備を 続けながら ほかの 画面へ 進めて、ネットが 切れても 読み直しても 続きから 入る", async ({

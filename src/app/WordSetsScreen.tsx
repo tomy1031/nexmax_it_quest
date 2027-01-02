@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Redirect, useLocation } from "wouter";
 import { GuideSay, ScreenHead } from "@/app/screen-parts";
+import { useTester } from "@/app/test-memo/mode";
 import { Thumb } from "@/app/thumbs";
 import { useSetupComplete } from "@/app/use-setup";
 import type { WordEntry, WordSet } from "@/content/schema";
@@ -8,6 +9,7 @@ import { logAnswer } from "@/lib/answers";
 import {
   buildSummaryTest,
   codeMatches,
+  testCode,
   isTestOpen,
   localDay,
   markTestOpen,
@@ -473,6 +475,7 @@ function TestGate({ spec, onOpen }: { spec: TestSpec; onOpen: () => void }) {
   const [, navigate] = useLocation();
   const [code, setCode] = useState("");
   const [miss, setMiss] = useState(0);
+  const tester = useTester();
   const submit = () => {
     const now = new Date();
     if (codeMatches(code, spec.id, localDay(now))) {
@@ -523,6 +526,13 @@ function TestGate({ spec, onOpen }: { spec: TestSpec; onOpen: () => void }) {
               <RubyText text={t("wtest.gateGo")} />
             </button>
           </form>
+          {tester && (
+            <p className="text-cocoa text-base font-bold" data-testid="wtest-gate-code">
+              <RubyText
+                text={t("tmemo.testCode", { code: testCode(spec.id, localDay(new Date())) })}
+              />
+            </p>
+          )}
           {miss > 0 && (
             <p
               className="rounded-[var(--r-box)] bg-[#ffe3e3] px-5 py-1.5 text-base leading-loose font-bold text-[#8a2433]"

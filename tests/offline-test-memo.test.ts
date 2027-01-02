@@ -1,11 +1,12 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
-import { checkPass, PASS_DAYS } from "@/lib/offline/pass";
+import { finishedSection, useSeen } from "@/app/test-memo/seen";
+import { checkPass, markOffline, PASS_DAYS, SEEN_MS, wasOffline } from "@/lib/offline/pass";
 import { missingFiles } from "@/lib/offline/prepare";
 import { safeLoginDestination } from "@/lib/login-return";
 import { inStageOrder, memoMarkdown, splitBySize } from "@/lib/test-memo/export";
 import { findById, pickTexts } from "@/lib/test-memo/inside";
-import type { Memo } from "@/lib/test-memo/memo";
+import { withCopies, type Memo } from "@/lib/test-memo/memo";
 import { rangeHas } from "@/lib/test-memo/picture";
 import { nextSection, skipTarget } from "@/lib/test-memo/skip";
 import { readTranscript } from "@/lib/test-memo/transcribe";
@@ -171,6 +172,8 @@ describe("合格に して 進む", () => {
     expect(skipTarget({ ...s, waitingFor: "go" })).toBe("wait");
     expect(skipTarget({ ...s, panel: { id: "ticket" }, waitingFor: "go" })).toBe("panel");
     expect(skipTarget({ ...s, choice: { prompt: "", options: [] } })).toBe("choice");
+    // 修了証は とばさない（とばすと、何も 押せない 場面に 残る）
+    expect(skipTarget({ ...s, panel: { id: "certificate" } })).toBeNull();
     waits.next = () => undefined;
     expect(skipTarget(s)).toBe("next");
   });
@@ -226,4 +229,63 @@ it("学生の 端末には、オフラインの 係も アプリの しるしも
     icons: { src: string }[];
   };
   for (const i of m.icons) expect(existsSync(`public/${i.src}`)).toBe(true);
+});
+
+describe("機内の Wi-Fi（つながった ふりを する 所）", () => {
+  const box = new Map<string, string>();
+  beforeEach(() =>
+    vi.stubGlobal("localStorage", {
+      getItem: (k: string) => box.get(k) ?? null,
+      setItem: (k: string, v: string) => void box.set(k, v),
+      removeItem: (k: string) => void box.delete(k),
+    }),
+  );
+  afterEach(() => vi.unstubAllGlobals());
+  it("つながらなかった ことを 30分 覚える。つながったら 忘れる", () => {
+    const now = 1_800_000_000_000;
+    expect(wasOffline(now)).toBe(false);
+    markOffline(now);
+    expect(wasOffline(now + 1)).toBe(true);
+    expect(wasOffline(now + SEEN_MS)).toBe(false);
+    // 時計を もどした ときは 使わない
+    expect(wasOffline(now - 1)).toBe(false);
+    markOffline(null);
+    expect(wasOffline(now + 1)).toBe(false);
+  });
+});
+
+it("声と 絵が 端末から 消えても、メモの 場所と 文は もどる", () => {
+  const memo = (id: string) =>
+    ({
+      id,
+      at: 1,
+      note: `n${id}`,
+      audioType: "audio/mp4",
+      open: true,
+      shots: [],
+    }) as unknown as Memo;
+  const list = withCopies([memo("a")], { a: memo("a"), b: memo("b") });
+  expect(list.map((m) => m.id)).toEqual(["a", "b"]);
+  expect(list[0]!.lost).toBeUndefined();
+  expect(list[1]).toMatchObject({ note: "nb", audioType: "", open: false, lost: true });
+});
+
+describe("確かめた 場面の しるし", () => {
+  const ids = ["s1", "s2", "s3"];
+  const at = (sectionId: string, panel?: string, stageId = "x") => ({ stageId, sectionId, panel });
+  it("先の 場面へ 進んだ・修了証が 出た ときだけ、終わった 場面を 返す", () => {
+    expect(finishedSection(at("s1"), at("s2"), ids)).toEqual({ stageId: "x", sectionId: "s1" });
+    expect(finishedSection(at("s3"), at("s3", "certificate"), ids)?.sectionId).toBe("s3");
+    // もどった・別の ステージを 開いた・まだ 始まって いない
+    expect(finishedSection(at("s2"), at("s1"), ids)).toBeNull();
+    expect(finishedSection(at("s1"), at("s2", undefined, "y"), ids)).toBeNull();
+    expect(finishedSection(at("", undefined, ""), at("s1"), ids)).toBeNull();
+    expect(finishedSection(at(""), at("s1"), ids)).toBeNull();
+  });
+  it("付ける・取る", () => {
+    useSeen.getState().mark("x", "s1", true);
+    expect(useSeen.getState().seen["x/s1"]).toBeGreaterThan(0);
+    useSeen.getState().mark("x", "s1", false);
+    expect(useSeen.getState().seen).toEqual({});
+  });
 });

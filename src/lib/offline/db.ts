@@ -65,5 +65,7 @@ export const dbDelete = (store: TestStore, key: string): Promise<unknown> =>
 const under = (id: string) => IDBKeyRange.bound(`${id}:`, `${id}:\uffff`);
 export const dbUnder = <T>(store: TestStore, id: string): Promise<T[]> =>
   run<T[]>(store, "readonly", (s) => s.getAll(under(id)) as IDBRequest<T[]>);
+export const dbKeysUnder = async (store: TestStore, id: string): Promise<string[]> =>
+  (await run<IDBValidKey[]>(store, "readonly", (s) => s.getAllKeys(under(id)))).map(String);
 export const dbDeleteUnder = (store: TestStore, id: string): Promise<unknown> =>
   run(store, "readwrite", (s) => s.delete(under(id)));

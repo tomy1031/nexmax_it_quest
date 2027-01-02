@@ -12,6 +12,8 @@ export type SkipTarget = "panel" | "choice" | "wait" | "words" | "tip" | "next" 
 export function skipTarget(
   s: Pick<PlayState, "panel" | "choice" | "waitingFor" | "wordPreview" | "wordCheck" | "tip">,
 ): SkipTarget {
+  // 修了証は 台本の おわり。とばすと、何も 押せない 場面に 残って しまう
+  if (s.panel?.id === "certificate") return null;
   if (s.panel) return "panel";
   if (s.wordPreview || s.wordCheck) return "words";
   if (s.tip) return "tip";

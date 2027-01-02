@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { AdminLoading } from "@/app/admin/parts";
 import { Ask } from "@/app/test-memo/Ask";
 import { MemoCard } from "@/app/test-memo/MemoCard";
+import { Preflight } from "@/app/test-memo/Preflight";
 import { PrepareBar } from "@/app/test-memo/PrepareBar";
 import { startPrepare } from "@/app/test-memo/start-prepare";
 import { useMemoMode } from "@/app/test-memo/mode";
@@ -124,7 +125,6 @@ const ERR: Record<"space" | "changed" | "unsupported", UiKey> = {
 function Prepare() {
   const state = usePrepare((s) => s.state);
   const offline = useAuth((s) => s.offline);
-  const [free, setFree] = useState<number | null>(null);
   const [asking, setAsking] = useState(false);
   const working = state.step === "working" || state.step === "waiting";
 
@@ -135,13 +135,6 @@ function Prepare() {
     watchPrepare(true);
     return () => watchPrepare(false);
   }, []);
-  useEffect(() => {
-    void navigator.storage
-      ?.estimate?.()
-      .then((e) => setFree(e.quota ? e.quota - (e.usage ?? 0) : null))
-      .catch(() => undefined);
-  }, [working]);
-
   const pass = state.step === "ready" ? readPass() : null;
   const label: UiKey =
     state.step === "ready"
@@ -163,6 +156,9 @@ function Prepare() {
       {state.step !== "ready" && <P k="offline.prepHelp" />}
       {(state.step === "none" || state.step === "partial") && (
         <P k="offline.size" vars={{ mb: 360 }} />
+      )}
+      {(state.step === "none" || state.step === "partial") && state.lost && (
+        <Alert k="offline.lost" testid="offline-lost" />
       )}
       {state.step === "partial" && <P k="offline.partial" />}
       {state.step === "error" && <Alert k={ERR[state.reason]} testid="offline-error" />}
@@ -209,11 +205,6 @@ function Prepare() {
             <RubyText text={t("offline.remove")} />
           </button>
         )}
-        {free !== null && (
-          <span className="text-cocoa text-sm font-bold">
-            <RubyText text={t("offline.space", { gb: (free / 1e9).toFixed(1) })} />
-          </span>
-        )}
       </div>
       {asking && (
         <Ask
@@ -227,6 +218,7 @@ function Prepare() {
           testid="offline-remove-ask"
         />
       )}
+      {state.step === "ready" && <Preflight />}
     </Box>
   );
 }
@@ -330,6 +322,7 @@ function MemoList() {
   useEffect(() => () => made.forEach((m) => URL.revokeObjectURL(m.url)), [made]);
 
   const saved = list.filter((m) => m.savedAt);
+  const unsaved = list.length - saved.length;
 
   const bundle = async (kind: Made["kind"]) => {
     setMessage(null);
@@ -394,6 +387,7 @@ function MemoList() {
         <>
           <P k="offline.transcribeHelp" />
           <P k="offline.exportHelp" />
+          {unsaved > 0 && <P k="offline.unsaved" vars={{ n: unsaved }} />}
           <div className="flex flex-wrap gap-3">
             <button
               type="button"

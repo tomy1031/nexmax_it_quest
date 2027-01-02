@@ -41,9 +41,10 @@ interface Saved {
 
 export type PrepareState =
   | { step: "loading" }
-  | { step: "none" }
+  /** lost: 前に 全部 入れたのに、無く なって いる（端末の 空きが 少ないと、ブラウザが 消す）。 */
+  | { step: "none"; lost?: boolean }
   /** とちゅうまで 入って いる。 */
-  | { step: "partial" }
+  | { step: "partial"; lost?: boolean }
   | { step: "ready"; doneAt: number; stale: boolean }
   | { step: "working"; done: number; total: number }
   /** ネットを 待って いる（つながると、自分で 続ける）。 */
@@ -114,9 +115,9 @@ export async function checkPrepared(): Promise<void> {
     return;
   }
   const saved = await readSaved();
-  const worker = await navigator.serviceWorker.getRegistration(BASE_URL).catch(() => undefined);
-  if (saved.version && saved.doneAt && worker && (await caches.has(CACHE_NAME))) {
-    if (isPreparing()) return;
+  const { all } = await countKept(false).catch(() => ({ all: false }));
+  if (isPreparing()) return;
+  if (saved.version && saved.doneAt && all) {
     const { doneAt, version } = saved;
     set({ step: "ready", doneAt, stale: false });
     const now = navigator.onLine ? await readList().catch(() => null) : null;
@@ -124,7 +125,42 @@ export async function checkPrepared(): Promise<void> {
       set({ step: "ready", doneAt, stale: true });
     return;
   }
-  if (!isPreparing()) set({ step: Object.keys(saved.have).length ? "partial" : "none" });
+  // 進み具合の 記録も いっしょに 消えるので、別の 所に 置いた 印で 分かる
+  const some = Object.keys(saved.have).length > 0;
+  set({ step: some ? "partial" : "none", lost: hadAll() && !(some && !saved.version) });
+}
+
+const HAD_KEY = "nexmax-it-quest:offline-had";
+const hadAll = () => {
+  try {
+    return localStorage.getItem(HAD_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+const setHad = (on: boolean) => {
+  try {
+    if (on) localStorage.setItem(HAD_KEY, "1");
+    else localStorage.removeItem(HAD_KEY);
+  } catch {
+    /* 覚えられない 端末では、消えた わけを 出さない だけ */
+  }
+};
+
+/** 入れた 物が 本当に 全部 あるか（1つずつ 数える）。fresh は いまの 版か（分からなければ null）。 */
+export async function countKept(online: boolean): Promise<{ all: boolean; fresh: boolean | null }> {
+  const saved = await readSaved();
+  const names = Object.keys(saved.have);
+  const inside = offlineSupported()
+    ? new Set((await (await caches.open(CACHE_NAME)).keys()).map((r) => new URL(r.url).pathname))
+    : new Set<string>();
+  const worker = await navigator.serviceWorker?.getRegistration(BASE_URL).catch(() => undefined);
+  const all =
+    Boolean(saved.version && worker) &&
+    names.length > 0 &&
+    names.every((n) => inside.has(new URL(fileUrl(n), window.location.href).pathname));
+  const now = online && navigator.onLine ? await readList().catch(() => null) : null;
+  return { all, fresh: now ? now.version === saved.version : null };
 }
 
 class Stop extends Error {
@@ -350,6 +386,7 @@ async function once(
     saved.version = list.version;
     saved.doneAt = Date.now();
     await keep();
+    setHad(true);
     onDone();
     set({ step: "ready", doneAt: saved.doneAt, stale: false });
     return "done";
@@ -368,7 +405,10 @@ export async function removeOffline(): Promise<void> {
   const worker = await navigator.serviceWorker.getRegistration(BASE_URL).catch(() => undefined);
   await worker?.unregister();
   await caches.delete(CACHE_NAME);
+  // つながらなかった ときの 覚え書き（public/offline-sw.js）
+  await caches.delete("nexmax-offline-state");
   await dbDelete("state", KEY);
   dropPass();
+  setHad(false);
   set({ step: "none" });
 }

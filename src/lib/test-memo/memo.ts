@@ -1,7 +1,15 @@
 import { create } from "zustand";
 import { ADMIN_STAGES, sectionTitle } from "@/app/admin/stages";
 import { lastAnswer } from "@/lib/answers";
-import { dbAll, dbDelete, dbDeleteUnder, dbGet, dbPut, dbUnder } from "@/lib/offline/db";
+import {
+  dbAll,
+  dbDelete,
+  dbDeleteUnder,
+  dbGet,
+  dbKeysUnder,
+  dbPut,
+  dbUnder,
+} from "@/lib/offline/db";
 import { useSettings } from "@/lib/store";
 import { fill } from "@/lib/t";
 import { screenText, takePicture, type Picture } from "@/lib/test-memo/picture";
@@ -54,6 +62,10 @@ export interface Memo {
   device: { ua: string; width: number; height: number; dpr: number; touch: boolean };
   app: string;
   settings: { quality: string; textScale: number; furigana: boolean };
+  /** 声と 絵が 端末から 消えて、文だけ もどした 物。 */
+  lost?: boolean;
+  /** 絵に 印を 付けた 時（絵を 読み直す 合図）。 */
+  marked?: number;
   /** まとめて 保存した 時。 */
   savedAt: number | null;
 }
@@ -74,9 +86,42 @@ const upsert = (m: Memo) =>
     list: [...s.list.filter((x) => x.id !== m.id), m].sort((a, b) => a.at - b.at),
   }));
 
+/**
+ * 文だけの 写し。端末の 空きが 少なく なると、ブラウザが 声・絵・メモを まとめて 消す ことが ある
+ * （2027-01-02 に 確かめた）。この 置き場（localStorage）は その とき 残るので、場所と 文は もどせる。
+ */
+const COPY_KEY = "nexmax-it-quest:test-memo-copy";
+type Copies = Record<string, Memo>;
+function readCopies(): Copies {
+  try {
+    return (JSON.parse(localStorage.getItem(COPY_KEY) ?? "{}") as Copies | null) ?? {};
+  } catch {
+    return {};
+  }
+}
+function writeCopy(id: string, m: Memo | null): void {
+  try {
+    const { [id]: _, ...all } = readCopies();
+    if (m) all[id] = { ...m, screen: "", shots: [] };
+    localStorage.setItem(COPY_KEY, JSON.stringify(all));
+  } catch {
+    /* いっぱいの ときは、写しなしで 続ける */
+  }
+}
+/** DB に 無い メモを 写しから もどす（声と 絵は 無い）。 */
+export function withCopies(list: readonly Memo[], copies: Copies): Memo[] {
+  const has = new Set(list.map((m) => m.id));
+  const back = Object.values(copies)
+    .filter((m) => !has.has(m.id))
+    .map((m): Memo => ({ ...m, audioType: "", open: false, lost: true }));
+  return [...list, ...back];
+}
+
 export async function loadMemos(): Promise<void> {
   try {
-    const list = await dbAll<Memo>("memos");
+    const kept = await dbAll<Memo>("memos");
+    const list = withCopies(kept, readCopies());
+    for (const m of list.slice(kept.length)) await dbPut("memos", m.id, m);
     useMemos.setState({ list: list.sort((a, b) => a.at - b.at), loaded: true, failed: false });
   } catch {
     useMemos.setState({ loaded: true, failed: true });
@@ -123,15 +168,27 @@ export const whereShort = (w: Where) =>
 
 async function saveMemo(m: Memo): Promise<void> {
   await dbPut("memos", m.id, m);
+  writeCopy(m.id, m);
   upsert(m);
 }
 
-export async function patchMemo(id: string, patch: Partial<Memo>): Promise<void> {
-  const now = (await dbGet<Memo>("memos", id)) ?? useMemos.getState().list.find((m) => m.id === id);
-  if (now) await saveMemo({ ...now, ...patch });
+/** 絵を 足すのと 声を 止めるのが 重なっても、片方が 消えない ように 1つずつ 書く。 */
+let turn: Promise<unknown> = Promise.resolve();
+export function patchMemo(
+  id: string,
+  patch: Partial<Memo> | ((m: Memo) => Partial<Memo>),
+): Promise<void> {
+  const mine = turn.then(async () => {
+    const now =
+      (await dbGet<Memo>("memos", id)) ?? useMemos.getState().list.find((m) => m.id === id);
+    if (now) await saveMemo({ ...now, ...(typeof patch === "function" ? patch(now) : patch) });
+  });
+  turn = mine.catch(() => undefined);
+  return mine;
 }
 
 export async function deleteMemo(id: string): Promise<void> {
+  writeCopy(id, null);
   await dbDelete("memos", id);
   await dbDeleteUnder("files", id);
   useMemos.setState((s) => ({ list: s.list.filter((m) => m.id !== id) }));
@@ -139,9 +196,17 @@ export async function deleteMemo(id: string): Promise<void> {
 
 const pad = (n: number) => String(n).padStart(4, "0");
 
-/** メモを 1つ 始める（この ときの 画面を すぐ 撮る）。 */
-export async function startMemo(audioType = ""): Promise<{ memo: Memo; shot: Promise<void> }> {
-  const where = whereNow();
+export const newMemoId = (at = Date.now()) => `m${at}`;
+
+/** メモを 1つ 始める（この ときの 画面を すぐ 撮る）。where は 押した ときの 場所。 */
+export async function startMemo({
+  id = newMemoId(),
+  where = whereNow(),
+  audioType = "",
+}: { id?: string; where?: Where; audioType?: string } = {}): Promise<{
+  memo: Memo;
+  shot: Promise<void>;
+}> {
   // 絵は、ほかの 処理を 待たずに いちばん 先に 撮る
   const first = takePicture();
   const text = screenText();
@@ -149,7 +214,7 @@ export async function startMemo(audioType = ""): Promise<{ memo: Memo; shot: Pro
   const list = useMemos.getState().list;
   const at = Date.now();
   const memo: Memo = {
-    id: `m${at}`,
+    id,
     no: list.reduce((n, m) => Math.max(n, m.no), 0) + 1,
     at,
     where,
@@ -177,24 +242,35 @@ export async function startMemo(audioType = ""): Promise<{ memo: Memo; shot: Pro
   return { memo, shot: addShot(memo.id, where, first) };
 }
 
-/** 絵を 1枚 足す。 */
-export async function addShot(
-  id: string,
-  where = whereNow(),
-  picture = takePicture(),
-): Promise<void> {
-  const p = await picture;
-  const m = await dbGet<Memo>("memos", id);
-  if (!m) return;
-  const n = m.shots.length;
-  if (p.blob)
-    await dbPut("files", `${id}:shot:${pad(n)}`, {
-      type: p.blob.type,
-      data: await p.blob.arrayBuffer(),
-    } satisfies StoredFile);
-  await patchMemo(id, {
-    shots: [...m.shots, { at: Date.now(), kind: p.kind, where: whereShort(where) }],
+/** 絵を 1枚 足す。撮るのは すぐ、しまうのは 1枚ずつ（番号が 重ならない ように）。 */
+let shelf: Promise<unknown> = Promise.resolve();
+export function addShot(id: string, where = whereNow(), picture = takePicture()): Promise<void> {
+  const mine = Promise.all([picture, shelf]).then(async ([p]) => {
+    const m = await dbGet<Memo>("memos", id);
+    if (!m) return;
+    if (p.blob)
+      await dbPut("files", `${id}:shot:${pad(m.shots.length)}`, {
+        type: p.blob.type,
+        data: await p.blob.arrayBuffer(),
+      } satisfies StoredFile);
+    await patchMemo(id, (now) => ({
+      shots: [...now.shots, { at: Date.now(), kind: p.kind, where: whereShort(where) }],
+    }));
   });
+  shelf = mine.catch(() => undefined);
+  return mine;
+}
+
+/** 絵に 印を 付けた 物で 置きかえる（n 枚目。0 から）。 */
+export async function putShot(id: string, n: number, blob: Blob): Promise<void> {
+  const keys = await dbKeysUnder("files", `${id}:shot`);
+  const key = keys[n];
+  if (!key) return;
+  await dbPut("files", key, {
+    type: blob.type,
+    data: await blob.arrayBuffer(),
+  } satisfies StoredFile);
+  await patchMemo(id, { marked: Date.now() });
 }
 
 /** 録音の かけらを 1つ 足す（2秒ごと）。 */
@@ -218,6 +294,6 @@ export async function memoVoice(m: Memo): Promise<Blob | null> {
   );
 }
 
-export async function memoShots(m: Memo): Promise<Blob[]> {
+export async function memoShots(m: Pick<Memo, "id">): Promise<Blob[]> {
   return (await filesOf(m.id, "shot")).map((p) => new Blob([p.data], { type: p.type }));
 }
