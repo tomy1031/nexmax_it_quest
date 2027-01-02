@@ -8,7 +8,7 @@ import {
   type Memo,
   type Priority,
 } from "@/lib/test-memo/memo";
-import { askWhere } from "@/lib/test-memo/where-link";
+import { watchWhere, type Spotted, type WhereWatch } from "@/lib/test-memo/where-link";
 
 /**
  * 画面共有の レビュー（tools/live-review）で 見つけた 物を、メモと 同じ 一覧に 入れる 係
@@ -28,7 +28,11 @@ export interface ReviewHost {
   key(): string;
   add(item: Item): void;
   update(item: Item): void;
+  stop(): void;
 }
+/** いま 聞いた 答えを「この ときの 場所」と みなす 長さと、場所が まだ 無い ときに 待つ 長さ。 */
+const NOW_MS = 2000;
+const LATE_MS = 60_000;
 const LEVEL: Record<string, Priority> = { 高: "high", 中: "mid", 低: "low" };
 const OLD_ITEMS = "nexmax_live_review_items_v1";
 const OLD_KEY = "nexmax_live_review_api_key_v1";
@@ -47,8 +51,10 @@ const toBlob = (url: string | null) =>
       )
     : Promise.resolve(null);
 
-async function keep(x: Item, id: string, at: number, live: boolean): Promise<void> {
-  const spot = live ? await askWhere() : null;
+async function keep(x: Item, id: string, at: number, tabs?: WhereWatch): Promise<void> {
+  const spot = tabs?.latest() ?? null;
+  const asked = Date.now();
+  const answer = tabs?.next(LATE_MS);
   await addReviewed(
     {
       id,
@@ -61,9 +67,15 @@ async function keep(x: Item, id: string, at: number, live: boolean): Promise<voi
     await toBlob(x.screenshot),
   );
   if (x.said) await patchMemo(id, { heard: x.said });
+  // 一覧には すぐ 出す。場所は、答えが 来てから 入れる（いそがしい タブは 返事が おそい）
+  void answer?.then((got: Spotted | null) => {
+    if (got && (!spot || Date.now() - asked < NOW_MS))
+      return patchMemo(id, { where: got.where, screen: got.screen });
+  });
 }
 
 export function reviewHost(): ReviewHost {
+  const tabs = watchWhere();
   const ids = new Map<string, { id: string; saved: Promise<void> }>();
   return {
     key: () => useSettings.getState().geminiKey.trim(),
@@ -72,12 +84,13 @@ export function reviewHost(): ReviewHost {
       const used = new Set([...ids.values()].map((v) => v.id));
       while (used.has(newMemoId(at))) at += 1;
       const id = newMemoId(at);
-      ids.set(x.id, { id, saved: keep(x, id, at, true).catch(() => undefined) });
+      ids.set(x.id, { id, saved: keep(x, id, at, tabs).catch(() => undefined) });
     },
     update(x) {
       const mine = ids.get(x.id);
       void mine?.saved.then(() => patchMemo(mine.id, words(x)));
     },
+    stop: () => tabs.stop(),
   };
 }
 
@@ -95,7 +108,7 @@ export async function moveOldItems(): Promise<void> {
       const at = Number.parseInt(x.id, 10) || Date.now();
       let n = at;
       while (useMemos.getState().list.some((m: Memo) => m.id === newMemoId(n))) n += 1;
-      await keep(x, newMemoId(n), at, false);
+      await keep(x, newMemoId(n), at);
       moved.add(x.id);
       localStorage.setItem(OLD_DONE, JSON.stringify([...moved]));
     }

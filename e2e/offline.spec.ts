@@ -1040,6 +1040,13 @@ test("画面共有の レビューは、設定の キーを 使い、見つけ�
   await game.goto(`${HOME}stage/denwa`);
   await expect(game.getByTestId("world")).toBeVisible({ timeout: 60_000 });
 
+  // 3D で いそがしい タブは 返事が おそい。一覧には すぐ 出て、住所は あとから 入る
+  await game.evaluate(() => {
+    window.setTimeout(() => {
+      const from = Date.now();
+      while (Date.now() - from < 10_000);
+    }, 0);
+  });
   await page.goto(`${HOME}admin/live-review`);
   const frame = page.frameLocator('[data-testid="admin-live-review-frame"]');
   await expect(frame.locator("#startStopBtn")).toBeVisible({ timeout: 30_000 });
@@ -1050,7 +1057,9 @@ test("画面共有の レビューは、設定の キーを 使い、見つけ�
   await expect(cards).toHaveCount(1);
   await frame.locator("#manualMemoBtn").click();
   await expect(cards).toHaveCount(2);
-  await expect(cards.first().getByTestId("memo-url")).toHaveText(/\/stage\/denwa\?from=\w+/);
+  await expect(cards.first().getByTestId("memo-url")).toHaveText(/\/stage\/denwa\?from=\w+/, {
+    timeout: 60_000,
+  });
   await expect(cards.last().getByTestId("memo-title")).toHaveValue("前に見つけた物");
   await page.screenshot({ path: "e2e-screens/live-review.png" });
   // もう一度 開いても、前の 物は 2つに ならない
