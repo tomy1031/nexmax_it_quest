@@ -10,6 +10,8 @@ import { dropPass } from "@/lib/offline/pass";
  * - とちゅうで 止まっても、つぎは 残りだけ 取りに 行く。新しい 版が 出た ときも、変わった 物だけ。
  * - 準備は 画面の 外で 動く。ほかの 画面へ 進んでも、遊んで いても 続く（遊んで いる 間は 同時に 取る 数を へらす）。
  * - ネットが 切れた・別の アプリから もどった・読み直した ときは、自分で 続きから 入れる。「止める」を 押した ときだけ 止まる。
+ * - 続きは「端末に 本当に 入って いる 物」から 決める。進み具合の 記録は、早く 分かる ための 覚え書き
+ *   （iPad は 別の アプリから もどると 記録が 読めない ことが あり、始めから 取り直して いた。2027-01-02）。
  * - 中身の しるし（sha256）が 一覧と 合った 物だけ 入れる。index.html は いちばん 後（とちゅうの 版で 開かない ように）。
  */
 export const CACHE_NAME = "nexmax-offline-v1";
@@ -21,6 +23,11 @@ const PARALLEL_BEHIND = 3;
 const TRIES = 4;
 /** 1つに かける 時間（一番 大きい ビデオは 17MB）。 */
 const FILE_MS = 300_000;
+/** これより 大きい 物は 分けて 取る（切れても、入った 分は 残る）。 */
+const PART_SIZE = 2_000_000;
+const PARTS_NAME = "nexmax-offline-parts";
+/** 中身の しるしを 入れた 物に 書いて おく。記録が 無くても、何が 入って いるか 分かる。 */
+const HASH_HEADER = "X-Nexmax-Hash";
 /** ネットを 待つ 間、自分で ためす まで。 */
 const WAIT_MS = 15_000;
 /** 「アプリが 新しく なった」が これより 続いたら、止めて 知らせる。 */
@@ -44,17 +51,43 @@ export type PrepareState =
   /** lost: 前に 全部 入れたのに、無く なって いる（端末の 空きが 少ないと、ブラウザが 消す）。 */
   | { step: "none"; lost?: boolean }
   /** とちゅうまで 入って いる。 */
-  | { step: "partial"; lost?: boolean }
+  | { step: "partial"; lost?: boolean; done: number; total: number }
   | { step: "ready"; doneAt: number; stale: boolean }
   | { step: "working"; done: number; total: number }
   /** ネットを 待って いる（つながると、自分で 続ける）。 */
   | { step: "waiting"; done: number; total: number }
   | { step: "error"; reason: "space" | "changed" | "unsupported" };
 
-export const usePrepare = create<{ state: PrepareState }>(() => ({ state: { step: "loading" } }));
+/** erased: 前に 入れた 分を ブラウザが 消して いて、始めから 入れて いる。 */
+export const usePrepare = create<{ state: PrepareState; erased: boolean }>(() => ({
+  state: { step: "loading" },
+  erased: false,
+}));
 const set = (state: PrepareState) => usePrepare.setState({ state });
 
 const KEY = "prepare";
+
+/** 前に どこまで 入ったか（画面を 読み直した すぐ あとにも、0 に 見せない）。 */
+const GOT_KEY = "nexmax-it-quest:offline-got";
+export function lastGot(): { done: number; total: number } {
+  try {
+    const [done, total] = (localStorage.getItem(GOT_KEY) ?? "").split("/").map(Number);
+    if (done && total) return { done, total };
+  } catch {
+    /* 覚えられない 端末では 0 から 見せる */
+  }
+  return { done: 0, total: 0 };
+}
+function setGot(got: { done: number; total: number } | null): void {
+  try {
+    if (got) localStorage.setItem(GOT_KEY, `${got.done}/${got.total}`);
+    else localStorage.removeItem(GOT_KEY);
+  } catch {
+    /* 同じ */
+  }
+}
+/** 前に 入って いたのに、いまは ほとんど 無い（ブラウザが 消した）。 */
+const erased = (inside: number) => inside < 20 && lastGot().done > 5_000_000;
 
 // ── 続ける 印（ページを 読み直しても、続きから 始める） ──
 
@@ -126,8 +159,11 @@ export async function checkPrepared(): Promise<void> {
     return;
   }
   // 進み具合の 記録も いっしょに 消えるので、別の 所に 置いた 印で 分かる
-  const some = Object.keys(saved.have).length > 0;
-  set({ step: some ? "partial" : "none", lost: hadAll() && !(some && !saved.version) });
+  const inside = (await insideNames().catch(() => new Set<string>())).size;
+  if (isPreparing()) return;
+  const some = inside > 0;
+  const lost = erased(inside) || (hadAll() && !(some && !saved.version));
+  set(some ? { step: "partial", lost, ...lastGot() } : { step: "none", lost });
 }
 
 const HAD_KEY = "nexmax-it-quest:offline-had";
@@ -147,18 +183,43 @@ const setHad = (on: boolean) => {
   }
 };
 
+const pathOf = (name: string) => new URL(fileUrl(name), window.location.href).pathname;
+/** 端末に 入って いる 物（道）。 */
+const insideNames = async () =>
+  new Set((await (await caches.open(CACHE_NAME)).keys()).map((r) => new URL(r.url).pathname));
+
+/**
+ * 記録に 無いのに 端末に 入って いる 物を 見つけて、記録に もどす。
+ * しるしが 書いて なければ（前の 版で 入れた 物）、中身から 計算する。
+ */
+async function recover(
+  cache: Cache,
+  files: readonly OfflineFile[],
+  signal: AbortSignal,
+  found: (f: OfflineFile) => void,
+): Promise<void> {
+  const queue = [...files];
+  const work = async () => {
+    for (let f = queue.shift(); f && !signal.aborted; f = queue.shift()) {
+      const res = await cache.match(new URL(fileUrl(f[0]), window.location.href).href);
+      if (!res) continue;
+      const hash = res.headers.get(HASH_HEADER) ?? (await hashOf(await res.arrayBuffer()));
+      if (hash === f[2]) found(f);
+    }
+  };
+  await Promise.all(Array.from({ length: 8 }, work));
+}
+
 /** 入れた 物が 本当に 全部 あるか（1つずつ 数える）。fresh は いまの 版か（分からなければ null）。 */
 export async function countKept(online: boolean): Promise<{ all: boolean; fresh: boolean | null }> {
   const saved = await readSaved();
   const names = Object.keys(saved.have);
-  const inside = offlineSupported()
-    ? new Set((await (await caches.open(CACHE_NAME)).keys()).map((r) => new URL(r.url).pathname))
-    : new Set<string>();
+  const inside = offlineSupported() ? await insideNames() : new Set<string>();
   const worker = await navigator.serviceWorker?.getRegistration(BASE_URL).catch(() => undefined);
   const all =
     Boolean(saved.version && worker) &&
     names.length > 0 &&
-    names.every((n) => inside.has(new URL(fileUrl(n), window.location.href).pathname));
+    names.every((n) => inside.has(pathOf(n)));
   // 返事の 来ない 所では、少し 待って「分からない」に する
   const now =
     online && navigator.onLine ? await readList(AbortSignal.timeout(6000)).catch(() => null) : null;
@@ -173,11 +234,69 @@ class Stop extends Error {
 
 const hex = (b: ArrayBuffer) =>
   [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+const hashOf = async (body: ArrayBuffer) =>
+  hex(await crypto.subtle.digest("SHA-256", body)).slice(0, 16);
+
+/** 大きい 物を 分けて 取る。入った 分は 端末に 残し、つぎは 残りだけ 取る。 */
+async function inParts(
+  url: string,
+  size: number,
+  hash: string,
+  signal: AbortSignal,
+): Promise<{ body: ArrayBuffer; type: string | null }> {
+  const parts = await caches.open(PARTS_NAME);
+  const base = new URL(url, window.location.href).href;
+  const all: ArrayBuffer[] = [];
+  let type: string | null = null;
+  for (let at = 0; at < size; at += PART_SIZE) {
+    const key = `${base}?part=${hash}-${at}`;
+    const kept = await parts.match(key);
+    if (kept) {
+      type = kept.headers.get("content-type");
+      all.push(await kept.arrayBuffer());
+      continue;
+    }
+    const last = Math.min(at + PART_SIZE, size) - 1;
+    const res = await fetch(url, {
+      cache: "no-store",
+      signal,
+      priority: "low",
+      headers: { Range: `bytes=${at}-${last}` },
+    });
+    if (res.status === 404) throw new Stop("changed");
+    if (!res.ok) throw new Error(String(res.status));
+    type = res.headers.get("content-type");
+    const body = await res.arrayBuffer();
+    // 分けて 出せない サーバーは、全部を 返す
+    if (res.status === 200) return { body, type };
+    if (body.byteLength !== last - at + 1) throw new Error("part");
+    await parts.put(key, new Response(body, type ? { headers: { "Content-Type": type } } : {}));
+    all.push(body);
+  }
+  return { body: await new Blob(all).arrayBuffer(), type };
+}
+const dropParts = async (url: string) => {
+  const parts = await caches.open(PARTS_NAME);
+  const base = new URL(url, window.location.href).pathname;
+  for (const r of await parts.keys()) if (new URL(r.url).pathname === base) await parts.delete(r);
+};
+
+async function whole(url: string, signal: AbortSignal) {
+  // 場面の 絵や 声が 先に 来る ように、うしろに 回して もらう
+  const res = await fetch(url, { cache: "no-store", signal, priority: "low" });
+  if (res.status === 404) throw new Stop("changed");
+  if (!res.ok) throw new Error(String(res.status));
+  return { body: await res.arrayBuffer(), type: res.headers.get("content-type") };
+}
 
 /** いま 取って いる 物。別の アプリから もどった ときに、止まった 線を 切って 取り直す。 */
 const flying = new Set<AbortController>();
 
-async function take(cache: Cache, [name, , hash]: OfflineFile, signal: AbortSignal): Promise<void> {
+async function take(
+  cache: Cache,
+  [name, size, hash]: OfflineFile,
+  signal: AbortSignal,
+): Promise<void> {
   const url = fileUrl(name);
   for (let n = 0; ; n += 1) {
     signal.throwIfAborted();
@@ -187,20 +306,23 @@ async function take(cache: Cache, [name, , hash]: OfflineFile, signal: AbortSign
     const timer = window.setTimeout(end, FILE_MS);
     flying.add(one);
     try {
-      // 場面の 絵や 声が 先に 来る ように、うしろに 回して もらう
-      const res = await fetch(url, { cache: "no-store", signal: one.signal, priority: "low" });
-      if (res.status === 404) throw new Stop("changed");
-      if (!res.ok) throw new Error(String(res.status));
-      const body = await res.arrayBuffer();
-      if (hex(await crypto.subtle.digest("SHA-256", body)).slice(0, 16) !== hash)
+      const big = size > PART_SIZE;
+      const got = big ? await inParts(url, size, hash, one.signal) : await whole(url, one.signal);
+      if ((await hashOf(got.body)) !== hash) {
+        if (big) await dropParts(url);
         throw new Stop("changed");
-      const type = res.headers.get("content-type") ?? "application/octet-stream";
+      }
       await cache.put(
         new URL(url, window.location.href).href,
-        new Response(body, {
-          headers: { "Content-Type": type, "Content-Length": String(body.byteLength) },
+        new Response(got.body, {
+          headers: {
+            "Content-Type": got.type ?? "application/octet-stream",
+            "Content-Length": String(got.body.byteLength),
+            [HASH_HEADER]: hash,
+          },
         }),
       );
+      if (big) await dropParts(url);
       return;
     } catch (e) {
       if (signal.aborted) throw e;
@@ -279,7 +401,7 @@ export async function prepareOffline(onDone: () => void = () => undefined): Prom
     set({ step: "error", reason: "unsupported" });
     return false;
   }
-  set({ step: "working", done: 0, total: 0 });
+  set({ step: "working", ...lastGot() });
   setGo(true);
   const abort = (stopper = new AbortController());
   const sleep = keepAwake();
@@ -289,8 +411,8 @@ export async function prepareOffline(onDone: () => void = () => undefined): Prom
       const end = await oneTab(abort.signal, () => once(abort.signal, onDone)).catch(() => null);
       if (end === "done") return true;
       if (abort.signal.aborted || end === null) {
-        const some = Object.keys((await readSaved()).have).length;
-        set({ step: some ? "partial" : "none" });
+        const some = (await insideNames().catch(() => new Set<string>())).size;
+        set(some ? { step: "partial", ...lastGot() } : { step: "none" });
         return false;
       }
       if (end === "changed") changed += 1;
@@ -299,7 +421,7 @@ export async function prepareOffline(onDone: () => void = () => undefined): Prom
         return false;
       }
       const now = usePrepare.getState().state;
-      const { done, total } = now.step === "working" ? now : { done: 0, total: 0 };
+      const { done, total } = now.step === "working" ? now : lastGot();
       set({ step: "waiting", done, total });
       await waitNet(abort.signal);
       set({ step: "working", done, total });
@@ -311,15 +433,25 @@ export async function prepareOffline(onDone: () => void = () => undefined): Prom
   }
 }
 
-const readSaved = async () => (await dbGet<Saved>("state", KEY).catch(() => undefined)) ?? empty();
+/** この ページで 分かって いる 進み具合（端末の 記録が 読めない ときに 使う）。 */
+let known: Saved | null = null;
+const readSaved = async () =>
+  (await dbGet<Saved>("state", KEY).catch(() => undefined)) ?? known ?? empty();
 
 /** 残りを 取りに 行く（1回分）。止まった わけを 返す。 */
 async function once(
   signal: AbortSignal,
   onDone: () => void,
 ): Promise<"done" | "network" | "space" | "changed"> {
-  const saved = await readSaved();
-  const keep = () => dbPut("state", KEY, saved).catch(() => undefined);
+  const saved = (known = await readSaved());
+  let got = lastGot();
+  const keep = () => {
+    setGot(got);
+    return dbPut("state", KEY, saved).catch(() => undefined);
+  };
+  // 画面を 閉じる・別の アプリへ 行く すぐ 前にも 書く
+  const leave = () => document.visibilityState === "hidden" && void keep();
+  document.addEventListener("visibilitychange", leave);
   // 1つ だめなら、ほかの 分も 止める
   const all = new AbortController();
   const end = () => all.abort();
@@ -331,13 +463,21 @@ async function once(
     });
     const cache = await caches.open(CACHE_NAME);
     // 端末が 中身を 消した ことが あるので、あるかを 見てから 続ける
-    const inside = new Set((await cache.keys()).map((r) => new URL(r.url).pathname));
+    const inside = await insideNames();
     for (const name of Object.keys(saved.have))
-      if (!inside.has(new URL(fileUrl(name), window.location.href).pathname))
-        delete saved.have[name];
+      if (!inside.has(pathOf(name))) delete saved.have[name];
     const total = list.files.reduce((n, f) => n + f[1], 0);
-    const rest = missingFiles(list, saved.have);
-    let done = total - rest.reduce((n, f) => n + f[1], 0);
+    const left = () => missingFiles(list, saved.have);
+    let done = total - left().reduce((n, f) => n + f[1], 0);
+    const unsure = left().filter((f) => inside.has(pathOf(f[0])) && !saved.have[f[0]]);
+    await recover(cache, unsure, all.signal, (f) => {
+      saved.have[f[0]] = f[2];
+      done += f[1];
+      if (done > got.done) set({ step: "working", done, total });
+    });
+    const rest = left();
+    if (erased(inside.size)) usePrepare.setState({ erased: true });
+    got = { done, total };
     let shown = 0;
     let kept = Date.now();
     set({ step: "working", done, total });
@@ -359,6 +499,7 @@ async function once(
         }
         saved.have[f[0]] = f[2];
         done += f[1];
+        got = { done, total };
         const now = Date.now();
         if (now - shown > 250) {
           shown = now;
@@ -388,6 +529,7 @@ async function once(
     saved.version = list.version;
     saved.doneAt = Date.now();
     await keep();
+    await caches.delete(PARTS_NAME);
     setHad(true);
     onDone();
     set({ step: "ready", doneAt: saved.doneAt, stale: false });
@@ -399,6 +541,7 @@ async function once(
     return e instanceof Stop ? e.reason : "network";
   } finally {
     signal.removeEventListener("abort", end);
+    document.removeEventListener("visibilitychange", leave);
   }
 }
 
@@ -407,10 +550,13 @@ export async function removeOffline(): Promise<void> {
   const worker = await navigator.serviceWorker.getRegistration(BASE_URL).catch(() => undefined);
   await worker?.unregister();
   await caches.delete(CACHE_NAME);
+  await caches.delete(PARTS_NAME);
   // つながらなかった ときの 覚え書き（public/offline-sw.js）
   await caches.delete("nexmax-offline-state");
   await dbDelete("state", KEY);
   dropPass();
+  known = null;
+  setGot(null);
   setHad(false);
   set({ step: "none" });
 }

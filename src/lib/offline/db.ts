@@ -47,7 +47,8 @@ async function run<T>(
   try {
     return await once();
   } catch (e) {
-    if ((e as { name?: string } | null)?.name !== "InvalidStateError") throw e;
+    // iPad は、別の アプリから もどると つなぎが 切れて いる ことが ある（名前は 版で ちがう）。1回 開き直す
+    if ((e as { name?: string } | null)?.name === "QuotaExceededError") throw e;
     opening = null;
     return once();
   }

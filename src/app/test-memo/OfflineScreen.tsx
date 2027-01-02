@@ -167,7 +167,15 @@ function Prepare() {
       {(state.step === "none" || state.step === "partial") && state.lost && (
         <Alert k="offline.lost" testid="offline-lost" />
       )}
-      {state.step === "partial" && <P k="offline.partial" />}
+      {state.step === "partial" &&
+        (state.done ? (
+          <P
+            k="offline.partialMb"
+            vars={{ done: Math.round(state.done / 1e6), total: Math.round(state.total / 1e6) }}
+          />
+        ) : (
+          <P k="offline.partial" />
+        ))}
       {state.step === "error" && <Alert k={ERR[state.reason]} testid="offline-error" />}
       {state.step === "ready" && (
         <div className="flex flex-col gap-2" data-testid="offline-ready" data-stale={state.stale}>
