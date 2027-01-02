@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { Ask } from "@/app/test-memo/Ask";
 import { priorityText } from "@/lib/test-memo/export";
 import {
-  deleteMemo,
   memoShots,
   memoVoice,
   patchMemo,
+  stateOf,
   whereShort,
   type Memo,
+  type MemoState,
   type Priority,
 } from "@/lib/test-memo/memo";
 import { openSection } from "@/lib/test-memo/skip";
@@ -20,7 +20,6 @@ const LEVELS: readonly Priority[] = ["high", "mid", "low"];
 export function MemoCard({ memo }: { memo: Memo }) {
   const [shots, setShots] = useState<string[]>([]);
   const [voice, setVoice] = useState<string | null>(null);
-  const [asking, setAsking] = useState(false);
   const shotCount = memo.shots.length;
   // 絵は、見えて いる カードだけ 読む（何十こも あると、iPad では 絵だけで 重く なる）
   const card = useRef<HTMLLIElement>(null);
@@ -61,12 +60,15 @@ export function MemoCard({ memo }: { memo: Memo }) {
 
   const kind = memo.shots[0]?.kind ?? "none";
   const { stageId, sectionId } = memo.where;
+  const state = stateOf(memo);
+  const to = (next: MemoState) => void patchMemo(memo.id, { state: next });
   return (
     <li
       ref={card}
       className="flex flex-col gap-2 rounded-2xl border-2 border-[#d5deec] bg-white p-3"
       data-testid="memo-card"
       data-shots={shots.length}
+      data-state={state}
     >
       <p className="font-extrabold">
         {memo.no}. <RubyText text={whereShort(memo.where)} />
@@ -82,6 +84,14 @@ export function MemoCard({ memo }: { memo: Memo }) {
             </a>
           ))}
         </div>
+      )}
+      {memo.reply && (
+        <p
+          className="rounded-xl bg-[#0b6b3a] px-3 py-2 font-bold text-white"
+          data-testid="memo-reply"
+        >
+          <RubyText text={t("offline.reply")} /> {memo.reply}
+        </p>
       )}
       {memo.lost && (
         <p className="text-cocoa text-sm font-bold" data-testid="memo-lost">
@@ -135,23 +145,71 @@ export function MemoCard({ memo }: { memo: Memo }) {
           ))}
         </div>
       </div>
-      {memo.heard && (
+      {memo.heard ? (
         <Editable
-          // 文字に した あと、新しい 文で 作り直す
+          // 文字に した あと・ほかの 端末で 直した あと、新しい 文で 作り直す
           key={`heard-${memo.heard}`}
           label="offline.heard"
           value={memo.heard}
           onSave={(heard) => void patchMemo(memo.id, { heard })}
           testid="memo-heard"
         />
+      ) : (
+        memo.audioType && (
+          <p className="text-cocoa text-sm font-bold" data-testid="memo-not-yet">
+            <RubyText text={t(memo.unreadable ? "offline.trAudio" : "offline.notYet")} />
+          </p>
+        )
       )}
-      <Editable
-        label="offline.note"
-        value={memo.note}
-        onSave={(note) => void patchMemo(memo.id, { note })}
-        testid="memo-note"
-      />
+      {(memo.note || !memo.heard) && (
+        <Editable
+          key={`note-${memo.note}`}
+          label="offline.note"
+          value={memo.note}
+          onSave={(note) => void patchMemo(memo.id, { note })}
+          testid="memo-note"
+        />
+      )}
       <div className="flex flex-wrap gap-2">
+        {state === "todo" ? (
+          <>
+            <button
+              type="button"
+              className="btn btn-primary min-h-11 text-sm"
+              onClick={() => to("done")}
+              data-testid="memo-done"
+            >
+              <RubyText text={t("offline.done")} />
+            </button>
+            <button
+              type="button"
+              className="btn btn-sub min-h-11 text-sm"
+              onClick={() => to("gone")}
+              data-testid="memo-drop"
+            >
+              <RubyText text={t("offline.drop")} />
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            className="btn btn-primary min-h-11 text-sm"
+            onClick={() => to("todo")}
+            data-testid="memo-back"
+          >
+            <RubyText text={t("offline.backToTodo")} />
+          </button>
+        )}
+        {memo.heard && memo.audioType && (
+          <button
+            type="button"
+            className="btn btn-sub min-h-11 text-sm"
+            onClick={() => void patchMemo(memo.id, { heard: "", unreadable: false })}
+            data-testid="memo-again"
+          >
+            <RubyText text={t("offline.hearAgain")} />
+          </button>
+        )}
         {stageId && sectionId && (
           <button
             type="button"
@@ -162,24 +220,7 @@ export function MemoCard({ memo }: { memo: Memo }) {
             <RubyText text={t("offline.openScene")} />
           </button>
         )}
-        <button
-          type="button"
-          className="btn btn-sub min-h-11 text-sm"
-          onClick={() => setAsking(true)}
-          data-testid="memo-delete"
-        >
-          <RubyText text={t("offline.delete")} />
-        </button>
       </div>
-      {asking && (
-        <Ask
-          text={t("offline.deleteAsk")}
-          yes={t("offline.removeYes")}
-          onYes={() => void deleteMemo(memo.id)}
-          onNo={() => setAsking(false)}
-          testid="memo-delete-ask"
-        />
-      )}
     </li>
   );
 }

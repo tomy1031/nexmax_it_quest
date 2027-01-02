@@ -68,7 +68,24 @@ export interface Memo {
   marked?: number;
   /** まとめて 保存した 時。 */
   savedAt: number | null;
+  /** やること・終わった・やらない（前の 版の メモには 無い。無ければ やること）。 */
+  state?: MemoState;
+  /** 最後に かえた 時（ミリ秒）。DB と 新しい 方を 比べる。 */
+  rev?: number;
+  /** DB に 送った 時の rev。 */
+  sent?: number;
+  /** 直した 人が 書いた「何を 直したか」。 */
+  reply?: string;
+  /** 声を 読めなくて、文字に できなかった。 */
+  unreadable?: boolean;
 }
+export type MemoState = "todo" | "done" | "gone";
+export const stateOf = (m: Memo): MemoState => m.state ?? "todo";
+export const revOf = (m: Memo): number => m.rev ?? m.at;
+/** 1つの 文に する（ことばの ボタンと 書いた 文・声を 文字に した 物）。 */
+export const wordsOf = (m: Memo) => [m.note, m.heard].filter(Boolean).join(" ");
+/** いま 録音して いる・書いて いる メモ（まだ 送らない）。 */
+export const busyMemos = new Set<string>();
 
 interface StoredFile {
   type: string;
@@ -181,10 +198,26 @@ export function patchMemo(
   const mine = turn.then(async () => {
     const now =
       (await dbGet<Memo>("memos", id)) ?? useMemos.getState().list.find((m) => m.id === id);
-    if (now) await saveMemo({ ...now, ...(typeof patch === "function" ? patch(now) : patch) });
+    if (!now) return;
+    const add = typeof patch === "function" ? patch(now) : patch;
+    // 送った しるしだけの ときは、かえた ことに しない
+    const own = Object.keys(add).some((k) => !["sent", "rev", "savedAt"].includes(k));
+    const rev = add.rev ?? (own ? Math.max(Date.now(), revOf(now) + 1) : revOf(now));
+    await saveMemo({ ...now, ...add, rev });
   });
   turn = mine.catch(() => undefined);
   return mine;
+}
+
+/** DB から 届いた メモを 入れる（絵は、この 端末に 無い ときだけ）。 */
+export async function putMemo(m: Memo, shots: readonly Blob[]): Promise<void> {
+  if (shots.length && !(await dbKeysUnder("files", `${m.id}:shot`)).length)
+    for (const [i, b] of shots.entries())
+      await dbPut("files", `${m.id}:shot:${pad(i)}`, {
+        type: b.type,
+        data: await b.arrayBuffer(),
+      } satisfies StoredFile);
+  await saveMemo(m);
 }
 
 export async function deleteMemo(id: string): Promise<void> {

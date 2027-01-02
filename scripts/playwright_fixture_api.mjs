@@ -1,6 +1,26 @@
 /** テストにだけ 使う、Supabase の 応答（playwright_fixture_server と offline_fixture_server が 使う）。 */
 import { fixtureSession, fixtureToken, fixtureUser } from "./playwright_auth_fixture.mjs";
 
+/** 管理者の メモ（itquest_test_memos）。テストが 中を 見る・直した ことに する。null なら 表が まだ 無い DB。 */
+export const fixtureMemos = { rows: /** @type {Map<string, any> | null} */ (null) };
+
+function answerMemos(req, res, url, json) {
+  const rows = fixtureMemos.rows;
+  if (!rows) return json({ code: "PGRST205", message: "no table" }, 404);
+  if (req.method === "POST") {
+    let body = "";
+    req.on("data", (d) => (body += d));
+    req.on("end", () => {
+      for (const row of [JSON.parse(body)].flat())
+        rows.set(row.id, { ...rows.get(row.id), ...row });
+      json(null, 201);
+    });
+    return true;
+  }
+  const id = url.searchParams.get("id")?.replace(/^eq\./, "");
+  return json([...rows.values()].filter((r) => !id || r.id === id));
+}
+
 /**
  * url が テストの Supabase あてなら 答えて true を 返す。
  * prefix: テストの Supabase を 置く 所（/_test-supabase）。home: アプリを 置く 所（/ か /nexmax_it_quest/）。
@@ -35,5 +55,6 @@ export function answerFixtureApi(req, res, { origin, prefix, home = "/" }) {
   }
   if (path === "/rest/v1/profiles" && url.searchParams.get("select") === "is_admin")
     return json([{ is_admin: req.headers.cookie?.includes("fixture-instructor=1") ?? false }]);
+  if (path === "/rest/v1/itquest_test_memos") return answerMemos(req, res, url, json);
   return json([]);
 }

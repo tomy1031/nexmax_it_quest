@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { startOfflineServer } from "../scripts/offline_fixture_server.mjs";
+import { fixtureMemos } from "../scripts/playwright_fixture_api.mjs";
 import { fixtureAuthPath, fixtureSession } from "../scripts/playwright_auth_fixture.mjs";
 
 /**
@@ -49,6 +50,7 @@ test.beforeEach(async () => {
   server = await startOfflineServer({ dir, port: PORT, base: BASE });
 });
 test.afterEach(async () => {
+  fixtureMemos.rows = null;
   await server?.stop();
   server = null;
 });
@@ -528,4 +530,173 @@ test("学生の 端末には、準備も メモの ボタンも 出ない。ネ�
   await server!.stop();
   server = null;
   await expect(page.goto(HOME)).rejects.toThrow();
+});
+
+test("ネットが あれば 話しながら 文字に なり、無ければ つながった ときに 自動で 文字に なって 送られる。終わった メモは かくれる", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(6 * 60_000);
+  interface Row {
+    id: string;
+    rev: number;
+    state: string;
+    reply: string;
+    shots: string[] | null;
+    memo: { heard: string; note: string };
+  }
+  const rows = new Map<string, Row>();
+  fixtureMemos.rows = rows;
+  // にせの Gemini Live: 声が 届いて いれば、話し おわった あとに 文字を 返す
+  let sounds = 0;
+  await context.route("**/v1beta/auth_tokens*", (r) =>
+    r.fulfill({ json: { name: "auth_tokens/x" } }),
+  );
+  await context.routeWebSocket(/generativelanguage/, (ws) => {
+    ws.onMessage((raw) => {
+      const m = JSON.parse(String(raw)) as {
+        setup?: unknown;
+        realtimeInput?: { audio?: unknown; activityEnd?: unknown };
+      };
+      if (m.setup) ws.send(JSON.stringify({ setupComplete: {} }));
+      if (m.realtimeInput?.audio) {
+        sounds += 1;
+        if (sounds === 3)
+          ws.send(
+            JSON.stringify({ serverContent: { inputTranscription: { text: "この ボタンは" } } }),
+          );
+      }
+      if (m.realtimeInput?.activityEnd) {
+        ws.send(
+          JSON.stringify({ serverContent: { inputTranscription: { text: " 小さいです。" } } }),
+        );
+        ws.send(JSON.stringify({ serverContent: { turnComplete: true } }));
+      }
+    });
+  });
+  let wrote = 0;
+  await context.route("**/models/*:generateContent*", (r) => {
+    wrote += 1;
+    return r.fulfill({
+      json: {
+        candidates: [
+          { content: { parts: [{ text: JSON.stringify({ heard: "機内で 話した 文です。" }) }] } },
+        ],
+      },
+    });
+  });
+
+  await login(page, true);
+  await page.evaluate(() => {
+    const key = "nexmax-it-quest:settings";
+    const s = JSON.parse(localStorage.getItem(key)!) as { state: Record<string, unknown> };
+    s.state.geminiKey = "test-key";
+    localStorage.setItem(key, JSON.stringify(s));
+  });
+  await page.goto(`${HOME}admin/offline`);
+  await page.getByTestId("offline-memo-switch").click();
+  await page.goto(`${HOME}stage/denwa`);
+  await expect(page.getByTestId("world")).toBeVisible({ timeout: 60_000 });
+  const main = page.getByTestId("tmemo-main");
+  const list = () => [...rows.values()];
+
+  // 1. ネットが ある: 話しながら 文字が 出て、そのまま 残り、自動で 送られる
+  await main.click();
+  await expect(page.getByTestId("tmemo-live")).toContainText("このボタンは", { timeout: 30_000 });
+  await page.screenshot({ path: "e2e-screens/offline-memo-live.png" });
+  await main.click();
+  await expect(page.getByTestId("tmemo-words")).toHaveText("このボタンは小さいです。", {
+    timeout: 20_000,
+  });
+  await page.screenshot({ path: "e2e-screens/offline-memo-words.png" });
+  await expect
+    .poll(() => list()[0]?.memo.heard, { timeout: 30_000 })
+    .toBe("このボタンは小さいです。");
+  await expect.poll(() => list()[0]?.shots?.length, { timeout: 30_000 }).toBe(1);
+  expect(wrote).toBe(0);
+
+  // 2. ネットが 無い: 同じ 押し方で 残る。つながったら、何も 押さなくても 文字に なって 送られる
+  await expect(page.getByTestId("tmemo-saved")).toBeHidden({ timeout: 15_000 });
+  await context.setOffline(true);
+  await main.click();
+  await expect(page.getByTestId("tmemo-clock")).toBeVisible({ timeout: 30_000 });
+  await page.waitForTimeout(2500);
+  await main.click();
+  await expect(page.getByTestId("tmemo-wait")).toBeVisible({ timeout: 20_000 });
+  await page.waitForTimeout(4000);
+  expect(rows.size).toBe(1);
+  await context.setOffline(false);
+  await expect
+    .poll(() => list().map((r) => r.memo.heard), { timeout: 60_000 })
+    .toContain("機内で 話した 文です。");
+  expect(wrote).toBe(1);
+
+  // 3. 窓の 中でも 話して 書ける。すぐ 直せる
+  await page.getByTestId("tmemo-menu").click();
+  await page.getByTestId("tmemo-type").click();
+  const area = page.getByTestId("tmemo-text");
+  await area.fill("ここ。");
+  sounds = 0;
+  await page.getByTestId("tmemo-talk").click();
+  await expect(area).toHaveValue("ここ。 このボタンは", { timeout: 30_000 });
+  await page.screenshot({ path: "e2e-screens/offline-memo-talk.png" });
+  await page.getByTestId("tmemo-talk").click();
+  await expect(area).toHaveValue("ここ。 このボタンは小さいです。", { timeout: 20_000 });
+  await page.getByTestId("tmemo-text-save").click();
+  await page.getByTestId("tmemo-fix").click();
+  await area.fill("ここの 字が 小さいです。");
+  await page.getByTestId("tmemo-text-save").click();
+  await expect
+    .poll(() => list().map((r) => r.memo.note), { timeout: 30_000 })
+    .toContain("ここの 字が 小さいです。");
+
+  // 4. 直した 人が「終わった」に すると、一覧から かくれる
+  const first = list()[0]!;
+  rows.set(first.id, {
+    ...first,
+    state: "done",
+    reply: "大きくしました",
+    shots: null,
+    rev: Date.now(),
+  });
+  await page.goto(`${HOME}admin/offline`);
+  const cards = page.getByTestId("memo-card");
+  await expect(cards).toHaveCount(2, { timeout: 30_000 });
+  await expect(page.getByTestId("memo-sync")).toHaveAttribute("data-step", "ok", {
+    timeout: 30_000,
+  });
+  await page.getByTestId("offline-memos").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: "e2e-screens/offline-memo-list.png" });
+  await page.getByTestId("memo-tab-done").click();
+  await expect(page.getByTestId("memo-reply")).toContainText("大きくしました");
+
+  // 5. やらない メモは 1回で 消える。すぐ もどせる
+  await page.getByTestId("memo-tab-todo").click();
+  await cards.first().getByTestId("memo-drop").click();
+  await expect(cards).toHaveCount(1);
+  await page.getByTestId("memo-moved-back").click();
+  await expect(cards).toHaveCount(2);
+  await cards.first().getByTestId("memo-drop").click();
+  await expect
+    .poll(() => list().filter((r) => r.state === "gone").length, { timeout: 30_000 })
+    .toBe(1);
+  expect(list().find((r) => r.state === "gone")!.shots).toBeNull();
+
+  // 6. ほかの 端末（何も 入って いない）でも、同じ 一覧と 絵が 見える
+  await page.evaluate(async () => {
+    localStorage.removeItem("nexmax-it-quest:test-memo-copy");
+    const db = await new Promise<IDBDatabase>((ok, ng) => {
+      const r = indexedDB.open("nexmax-it-quest-test", 1);
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => ng(r.error);
+    });
+    const tx = db.transaction(["memos", "files"], "readwrite");
+    for (const s of ["memos", "files"]) tx.objectStore(s).clear();
+    await new Promise((ok) => (tx.oncomplete = ok));
+    db.close();
+  });
+  await page.reload();
+  await expect(cards).toHaveCount(1, { timeout: 30_000 });
+  await cards.first().scrollIntoViewIfNeeded();
+  await expect(cards.first()).toHaveAttribute("data-shots", "1", { timeout: 20_000 });
 });
