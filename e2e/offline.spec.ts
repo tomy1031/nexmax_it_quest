@@ -107,6 +107,11 @@ async function fakeGemini(context: BrowserContext) {
     answers: [] as string[],
     /** 一覧に する Live が 聞く 話（とちゅう|さいご）と、呼ぶ 関数。1つの つなぎで 上から 使う。 */
     talks: [] as { say: string; points: { summary: string; detail: string }[] }[],
+    /**
+     * 一覧に する Live が あと いくつ 進んで よいか（話の とちゅうで 1つ、話の おわりで 1つ）。
+     * 画面には いちばん 新しい 1件だけが 出る。確かめおわる 前に つぎを 話さない ように 止めて おく。
+     */
+    steps: Infinity,
     /** つなぎを いま 切る。 */
     cut: () => undefined as void,
     /** つないだ モデルと、わたした 声の 長さ（秒）。 */
@@ -137,6 +142,8 @@ async function fakeGemini(context: BrowserContext) {
       while (got.talks[0] && (last ? half : me.seconds >= nextAt + (half ? 0.8 : 0))) {
         const talk = got.talks[0];
         const [a, b] = talk.say.split("|");
+        if (got.steps <= 0) return;
+        got.steps -= 1;
         if (!half) {
           half = true;
           say({ interimInputTranscription: { text: a } });
@@ -830,11 +837,14 @@ test("つけっぱなしで 話すと 1件ずつ 一覧に 入り、ネットが
   const titles = () => list().map((r) => r.memo.title);
 
   // 1. ネットが ある: 1回 押して つけっぱなしで 話すと、1件ずつ 一覧に 入って 送られる
+  gemini.steps = 1;
   await main.click();
   await expect(page.getByTestId("tmemo-live")).toContainText("このボタンは", { timeout: 30_000 });
   await page.screenshot({ path: "e2e-screens/offline-memo-live.png" });
+  gemini.steps = 1;
   await expect(page.getByTestId("tmemo-words")).toHaveText(small.summary, { timeout: 20_000 });
   await page.screenshot({ path: "e2e-screens/offline-memo-words.png" });
+  gemini.steps = Infinity;
   await expect
     .poll(titles, { timeout: 60_000 })
     .toEqual([small.summary, long.summary, color.summary]);
