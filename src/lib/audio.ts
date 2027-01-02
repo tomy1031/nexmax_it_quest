@@ -10,7 +10,8 @@ function ac(): AudioContext | null {
   if (!useSettings.getState().sound) return null;
   try {
     ctx ??= new AudioContext();
-    if (ctx.state === "suspended") void ctx.resume();
+    // iPad は、音声入力や 電話の あと「interrupted」で 止まった ままに なる
+    if (ctx.state !== "running") void ctx.resume().catch(() => undefined);
     return ctx;
   } catch {
     return null;

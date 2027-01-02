@@ -29,6 +29,8 @@ const TYPES = {
 export async function startOfflineServer({ dir, port, base }) {
   const origin = `http://localhost:${port}`;
   const asked = [];
+  /** 「何バイト目から」と 聞かれた 物（道と 範囲）。 */
+  const ranges = [];
   /** アプリの ファイルを 返す までの 待ち（おそい ネットの まね。ミリ秒）。 */
   const slow = { ms: 0 };
   const server = createServer(async (req, res) => {
@@ -50,6 +52,7 @@ export async function startOfflineServer({ dir, port, base }) {
     const type = TYPES[extname(file)] ?? "application/octet-stream";
     const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? "");
     if (range) {
+      ranges.push(`${path} ${range[0]}`);
       const start = Number(range[1]);
       const end = range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
       res.writeHead(206, {
@@ -69,6 +72,7 @@ export async function startOfflineServer({ dir, port, base }) {
   });
   return {
     asked,
+    ranges,
     slow,
     stop: () =>
       new Promise((ok) => {

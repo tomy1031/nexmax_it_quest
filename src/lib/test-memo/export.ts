@@ -1,4 +1,5 @@
 import { ADMIN_STAGES } from "@/app/admin/stages";
+import { seenKey, useSeen } from "@/app/test-memo/seen";
 import { memoShots, memoVoice, whereShort, type Memo, type Priority } from "@/lib/test-memo/memo";
 import { makeZip } from "@/lib/test-memo/zip";
 import { t } from "@/lib/t";
@@ -122,6 +123,13 @@ export function splitBySize<T>(items: readonly T[], size: (x: T) => number, max:
   return out;
 }
 
+/** どこまで 確かめたか（場面の 一覧の しるしの 数）。 */
+function seenLine(): string {
+  const { seen } = useSeen.getState();
+  const all = ADMIN_STAGES.flatMap((s) => s.sections.map((x) => seenKey(s.id, x.id)));
+  return t("tmemo.seen", { n: all.filter((k) => seen[k]).length, total: all.length });
+}
+
 export interface Part {
   zip: Blob;
   ids: string[];
@@ -147,6 +155,7 @@ export async function exportMemos(memos: readonly Memo[]): Promise<Part[]> {
         "",
         ...(parts.length > 1 ? [`- ${t("tmemo.mdPart")}: ${i + 1} / ${parts.length}`] : []),
         `- ${t("tmemo.mdCount")}: ${part.length}`,
+        `- ${seenLine()}`,
         `- ${t("tmemo.mdApp")}: ${unique(part.map((r) => r.memo.app))}`,
         `- ${t("tmemo.mdDevice")}: ${unique(part.map((r) => device(r.memo)))}`,
         "",

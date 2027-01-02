@@ -3,6 +3,7 @@ import { kindOf, stageLabelOf } from "@/app/listen-labels";
 import { Thumb } from "@/app/thumbs";
 import { playSfx } from "@/lib/audio";
 import { useLineSaves } from "@/lib/listening/lines-store";
+import { useTester } from "@/app/test-memo/mode";
 import { canPractice, practiceWeeks, wholeBest } from "@/lib/listening/practice";
 import { useGame } from "@/lib/store";
 import { t } from "@/lib/t";
@@ -27,6 +28,7 @@ export function ListenWeeks() {
   const stages = useGame((s) => s.stages);
   const progress = useLineSaves((s) => s.progress);
   const whole = useLineSaves((s) => s.whole);
+  const tester = useTester();
   return (
     <div
       className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3"
@@ -39,7 +41,7 @@ export function ListenWeeks() {
           </h2>
           <ul className="contents">
             {files.map((f) => {
-              const open = canPractice(f, stages, progress);
+              const open = tester || canPractice(f, stages, progress);
               const best = wholeBest(f, whole[f.id], progress[f.id]);
               return (
                 <li key={f.id}>

@@ -196,7 +196,8 @@ export function createCrossingPlayer(): CrossingPlayer | null {
   return {
     update: (s, x) => {
       if (closed) return;
-      if (ctx.state === "suspended") void ctx.resume();
+      // iPad は、音声入力や 電話の あと「interrupted」で 止まった ままに なる
+      if (ctx.state !== "running") void ctx.resume().catch(() => undefined);
       // 設定で 音を 消した とき・別の タブを 見て いる ときは 鳴らさない。セリフの 声の 間は 小さく する
       const on = useSettings.getState().sound && !document.hidden;
       const duck = useSpeakState.getState().status === "playing" ? 0.3 : 1;

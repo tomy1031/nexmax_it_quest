@@ -62,3 +62,29 @@ export function dropPass(): void {
     /* 同じ */
   }
 }
+
+const SEEN_KEY = "nexmax-it-quest:offline-seen";
+/** 「つながらなかった」を 覚えて おく 長さ。 */
+export const SEEN_MS = 30 * 60_000;
+
+/**
+ * 印で 開いた ことを 覚える。機内の Wi-Fi の ように「つながった ふり」を する 所では、
+ * 開く たびに 同じ だけ 待たされるので、2回目からは 待たずに 開く（うしろで いつもどおり 確かめる）。
+ */
+export function markOffline(now: number | null = Date.now()): void {
+  try {
+    if (now === null) localStorage.removeItem(SEEN_KEY);
+    else localStorage.setItem(SEEN_KEY, String(now));
+  } catch {
+    /* 覚えられない 端末では、毎回 待つ だけ */
+  }
+}
+
+export function wasOffline(now = Date.now()): boolean {
+  try {
+    const at = Number(localStorage.getItem(SEEN_KEY) ?? 0);
+    return at > 0 && at <= now && now - at < SEEN_MS;
+  } catch {
+    return false;
+  }
+}

@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { BASE_URL, isSupabaseConfigured, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/env";
-import { dropPass, givePass, readPass } from "@/lib/offline/pass";
+import { dropPass, givePass, markOffline, readPass, wasOffline } from "@/lib/offline/pass";
 import { testMode } from "@/lib/test-mode";
 
 /**
@@ -143,6 +143,7 @@ function openOffline(): boolean {
   // もう 本人を 確かめた あとに 切れた ときは、そのまま 続ける
   if (useAuth.getState().session) return true;
   testMode.offline = true;
+  markOffline();
   useAuth.setState({
     ready: true,
     // DB には つながない。名前だけの 形（access_token は 空なので、ネットが 戻ると 必ず 確かめ直す）
@@ -205,6 +206,7 @@ async function verifySession(supabase: SupabaseClient, session: Session | null):
       offline: false,
     });
     testMode.offline = false;
+    markOffline(null);
     void refreshAdmin(verified, n);
   } catch {
     if (n === verification) unreachable();
@@ -221,6 +223,8 @@ export async function initAuth(): Promise<void> {
   watchNetwork();
   if (readPass()) {
     if (!navigator.onLine && openOffline()) return;
+    // 少し 前に つながらなかった 所では、先に 開いて、うしろで 確かめる
+    if (wasOffline()) openOffline();
     window.setTimeout(() => {
       if (!useAuth.getState().session) openOffline();
     }, PASS_WAIT_MS);
@@ -240,6 +244,7 @@ function watchNetwork(): void {
     if (!offline) return;
     testMode.offline = false;
     useAuth.setState({ offline: false });
+    navigator.serviceWorker?.controller?.postMessage("online");
     // 印だけで 開いて いた ときは、いつもの とおり Supabase で 確かめ直す
     if (!session?.access_token) void startLogin();
   });

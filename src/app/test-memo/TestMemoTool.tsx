@@ -2,22 +2,31 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent } from "rea
 import { createPortal } from "react-dom";
 import { useLocation } from "wouter";
 import { AiInside } from "@/app/test-memo/AiInside";
-import { DotsIcon, MicIcon, StopIcon } from "@/app/test-memo/icons";
+import { DotsIcon, MicIcon, PenIcon, SkipIcon, StopIcon } from "@/app/test-memo/icons";
+import { MarkPicture } from "@/app/test-memo/MarkPicture";
 import { useMemoMode } from "@/app/test-memo/mode";
+import { ScenePicker } from "@/app/test-memo/ScenePicker";
+import { finishedSection, useSeen } from "@/app/test-memo/seen";
 import { Sheet } from "@/app/test-memo/Sheet";
+import { ADMIN_STAGES } from "@/app/admin/stages";
+import { stopSpeak } from "@/lib/speak";
 import { testMode } from "@/lib/test-mode";
 import {
   addAudio,
   addShot,
   deleteMemo,
   loadMemos,
+  newMemoId,
+  memoShots,
   patchMemo,
+  putShot,
   startMemo,
   useMemos,
   whereKey,
   whereNow,
   type Memo,
 } from "@/lib/test-memo/memo";
+import { dictationHint } from "@/lib/test-memo/dictation";
 import { openMic, startVoice, type VoiceRecorder } from "@/lib/test-memo/recorder";
 import { nextSection, openSection, skipNow, skipTarget } from "@/lib/test-memo/skip";
 import { t, type UiKey } from "@/lib/t";
@@ -27,14 +36,18 @@ import { RubyText } from "@/ui/RubyText";
 
 /** 1つの メモで 撮る 絵の 数（録音の 間に 画面が かわったら 足す）。 */
 const SHOT_MAX = 6;
+/** 絵を 撮る 前に、マイクが 開くのを 待つ 長さ。 */
+const MIC_FIRST_MS = 500;
 const SIZE = 56;
+/** 大きい ボタンの 下の 小さい ボタン（2つ）の 分。 */
+const BELOW = 88;
 
 type Phase =
   | { step: "idle" }
   | { step: "starting" }
   | { step: "recording"; since: number }
   | { step: "saving" }
-  | { step: "typing"; memo: Memo; noMic: boolean };
+  | { step: "typing"; memo: Memo; noMic: boolean; shot: Promise<void> };
 
 /**
  * 遊びながら 取る メモの ボタン（管理者だけ。docs/design/35_オフラインの確認.md §4）。
@@ -47,10 +60,15 @@ export function TestMemoTool() {
     return el;
   });
   const [phase, setPhase] = useState<Phase>({ step: "idle" });
-  const [sheet, setSheet] = useState<"menu" | "ai" | null>(null);
+  const [sheet, setSheet] = useState<"menu" | "ai" | "scenes" | null>(null);
   const [saved, setSaved] = useState<{ id: string; no: number } | null>(null);
   const [trouble, setTrouble] = useState(false);
-  const rec = useRef<{ id: string; voice: VoiceRecorder; shots: Promise<void> } | null>(null);
+  // 20こ たまる たびに、ファイルに する ことを すすめる
+  const many = useMemos((s) => {
+    const n = s.list.filter((m) => !m.savedAt).length;
+    return n > 0 && n % 20 === 0;
+  });
+  const rec = useRef<{ id: string; voice: VoiceRecorder } | null>(null);
   const busy = useRef(false);
 
   useEffect(() => {
@@ -86,26 +104,46 @@ export function TestMemoTool() {
     setSaved(null);
     setTrouble(false);
     setPhase({ step: "starting" });
+    const id = newMemoId();
+    const where = whereNow();
+    let voice: VoiceRecorder | null = null;
     try {
-      const { memo, shot } = await startMemo();
       if (typing) {
-        setPhase({ step: "typing", memo, noMic: false });
+        const { memo, shot } = await startMemo({ id, where });
+        setPhase({ step: "typing", memo, noMic: false, shot });
         return;
       }
-      let stream: MediaStream;
+      // 絵を 作る 間は 機械が いそがしい。先に 録り始めないと、話し始めの ことばが 切れる
+      const mic = openMic().then((stream) => {
+        voice = startVoice(stream, (n, part) => addAudio(id, n, part));
+        return voice;
+      });
+      const first = await Promise.race([
+        mic.catch(() => null),
+        // マイクを 使って よいかを 聞かれて いる 間に、画面が かわらない ように
+        new Promise<"late">((ok) => window.setTimeout(() => ok("late"), MIC_FIRST_MS)),
+      ]);
+      const begun = first && first !== "late" ? Date.now() : 0;
+      if (begun) {
+        setPhase({ step: "recording", since: begun });
+        await new Promise((ok) => window.setTimeout(ok, 40));
+      }
+      const { memo, shot } = await startMemo({ id, where });
+      let on: VoiceRecorder;
       try {
-        stream = await openMic();
+        on = await mic;
       } catch {
         // マイクが 使えない 端末では、書く 形に する
-        setPhase({ step: "typing", memo, noMic: true });
+        setPhase({ step: "typing", memo, noMic: true, shot });
         return;
       }
-      const voice = startVoice(stream, (n, part) => addAudio(memo.id, n, part));
-      rec.current = { id: memo.id, voice, shots: shot };
-      await patchMemo(memo.id, { audioType: voice.type });
-      setPhase({ step: "recording", since: Date.now() });
+      rec.current = { id, voice: on };
+      await patchMemo(id, { audioType: on.type });
+      if (!begun) setPhase({ step: "recording", since: Date.now() });
     } catch {
       // 端末に 残せない（空きが 無い など）
+      void (voice as VoiceRecorder | null)?.stop();
+      rec.current = null;
       setTrouble(true);
       setPhase({ step: "idle" });
     } finally {
@@ -121,7 +159,7 @@ export function TestMemoTool() {
     setPhase({ step: "saving" });
     try {
       const ms = await r.voice.stop();
-      await r.shots;
+      // 絵は うしろで できしだい 足される。待たせない
       await patchMemo(r.id, { ms, open: false });
       const { list } = useMemos.getState();
       setSaved({ id: r.id, no: list.find((m) => m.id === r.id)?.no ?? 0 });
@@ -155,7 +193,7 @@ export function TestMemoTool() {
       key = now;
       if (count >= SHOT_MAX) return;
       count += 1;
-      r.shots = r.shots.then(() => addShot(r.id)).catch(() => undefined);
+      void addShot(r.id).catch(() => undefined);
     }, 700);
     return () => window.clearInterval(timer);
   }, [recording]);
@@ -166,7 +204,24 @@ export function TestMemoTool() {
     return () => window.clearTimeout(timer);
   }, [saved]);
 
+  // さいごまで 進めた 場面に、しるしを 付ける（場面の 一覧で「まだ」が 分かる ように）
+  useEffect(
+    () =>
+      usePlay.subscribe((now, was) => {
+        const of = (s: typeof now) => ({
+          stageId: s.stageId,
+          sectionId: s.sectionId,
+          ended: s.ended,
+        });
+        const ids = ADMIN_STAGES.find((x) => x.id === now.stageId)?.sections.map((x) => x.id) ?? [];
+        const end = finishedSection(of(was), of(now), ids);
+        if (end) useSeen.getState().mark(end.stageId, end.sectionId, true);
+      }),
+    [],
+  );
+
   // パソコンは F8 でも 始める・止める
+  const write = useMemoMode((s) => s.write);
   const step = phase.step;
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -174,11 +229,11 @@ export function TestMemoTool() {
       e.preventDefault();
       e.stopImmediatePropagation();
       if (step === "recording") void end();
-      else if (step === "idle") void begin(false);
+      else if (step === "idle") void begin(write);
     };
     window.addEventListener("keydown", down, true);
     return () => window.removeEventListener("keydown", down, true);
-  }, [begin, end, step]);
+  }, [begin, end, step, write]);
 
   return createPortal(
     <GlossOff>
@@ -186,7 +241,7 @@ export function TestMemoTool() {
         phase={phase}
         onMain={() => {
           if (phase.step === "recording") void end();
-          else if (phase.step === "idle") void begin(false);
+          else if (phase.step === "idle") void begin(write);
         }}
         onMenu={() => setSheet("menu")}
         note={
@@ -200,6 +255,11 @@ export function TestMemoTool() {
             <Bubble>
               <span data-testid="tmemo-saved">
                 <RubyText text={t("tmemo.saved", { n: saved.no })} />
+                {many && (
+                  <span className="block text-xs" data-testid="tmemo-many">
+                    <RubyText text={t("tmemo.many")} />
+                  </span>
+                )}
               </span>
               <button
                 type="button"
@@ -218,9 +278,12 @@ export function TestMemoTool() {
       />
       {phase.step === "typing" && (
         <Typing
+          id={phase.memo.id}
+          shot={phase.shot}
           noMic={phase.noMic}
-          onSave={async (note) => {
+          onSave={async (note, marked) => {
             await patchMemo(phase.memo.id, { note, open: false });
+            if (marked) await putShot(phase.memo.id, 0, marked);
             setSaved({ id: phase.memo.id, no: phase.memo.no });
             setPhase({ step: "idle" });
           }}
@@ -238,8 +301,10 @@ export function TestMemoTool() {
             void begin(true);
           }}
           onAi={() => setSheet("ai")}
+          onScenes={() => setSheet("scenes")}
         />
       )}
+      {sheet === "scenes" && <ScenePicker onClose={() => setSheet(null)} />}
       {sheet === "ai" && <AiInside onClose={() => setSheet(null)} />}
     </GlossOff>,
     box,
@@ -266,12 +331,22 @@ function Floating({
   onMenu: () => void;
   note: React.ReactNode;
 }) {
-  const { x, y, set } = useMemoMode();
+  const { x, y, write, set } = useMemoMode();
+  // 「つぎへ」を 待って いるかは 画面の 状態に 出ないので、ときどき 見に 行く
+  const [canSkip, setCanSkip] = useState(false);
+  useEffect(() => {
+    const timer = window.setInterval(
+      () => setCanSkip(Boolean(skipTarget(usePlay.getState()))),
+      200,
+    );
+    return () => window.clearInterval(timer);
+  }, []);
+  const playing = /\/stage\//.test(useLocation()[0]);
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const moved = useRef(false);
   const at = {
     left: `clamp(4px, calc(${x} * (100vw - ${SIZE + 8}px)), calc(100vw - ${SIZE + 4}px))`,
-    top: `clamp(4px, calc(${y} * (100dvh - ${SIZE + 40}px)), calc(100dvh - ${SIZE + 36}px))`,
+    top: `clamp(4px, calc(${y} * (100dvh - ${SIZE + BELOW}px)), calc(100dvh - ${SIZE + BELOW - 4}px))`,
   };
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
     drag.current = { x: e.clientX, y: e.clientY, moved: false };
@@ -289,7 +364,7 @@ function Floating({
     const clamp = (v: number) => Math.min(1, Math.max(0, v));
     set({
       x: clamp((e.clientX - SIZE / 2) / (window.innerWidth - SIZE - 8)),
-      y: clamp((e.clientY - SIZE / 2) / (window.innerHeight - SIZE - 40)),
+      y: clamp((e.clientY - SIZE / 2) / (window.innerHeight - SIZE - BELOW)),
     });
   };
   const onUp = () => (drag.current = null);
@@ -316,13 +391,13 @@ function Floating({
     >
       <button
         type="button"
-        aria-label={t(recording ? "tmemo.stop" : "tmemo.start")}
+        aria-label={t(recording ? "tmemo.stop" : write ? "tmemo.type" : "tmemo.start")}
         disabled={wait || phase.step === "typing"}
         onClick={press(onMain)}
         className={`btn ${recording ? "btn-coral" : "btn-primary"} h-14 min-h-0 w-14 min-w-0 border-2 border-white p-0`}
         data-testid="tmemo-main"
       >
-        {recording ? <StopIcon /> : <MicIcon />}
+        {recording ? <StopIcon /> : write ? <PenIcon /> : <MicIcon />}
       </button>
       {recording ? (
         <Clock since={phase.since} />
@@ -335,6 +410,17 @@ function Floating({
           data-testid="tmemo-menu"
         >
           <DotsIcon />
+        </button>
+      )}
+      {playing && canSkip && !recording && (
+        <button
+          type="button"
+          aria-label={t("tmemo.skipOther")}
+          onClick={press(skipNow)}
+          className="btn btn-sub h-9 min-h-0 w-12 min-w-0 border-2 border-white p-0"
+          data-testid="tmemo-fast"
+        >
+          <SkipIcon />
         </button>
       )}
       {note && (
@@ -362,36 +448,146 @@ function Clock({ since }: { since: number }) {
   );
 }
 
+const QUICK: readonly UiKey[] = [
+  "tmemo.q1",
+  "tmemo.q2",
+  "tmemo.q3",
+  "tmemo.q4",
+  "tmemo.q5",
+  "tmemo.q6",
+  "tmemo.q7",
+  "tmemo.q8",
+];
+
+/** 書いて いる とちゅうの 文を 残す 間かく。 */
+const DRAFT_MS = 800;
+/** 音声入力を 止めて から、さいごの ことばが 入るまで。 */
+const SETTLE_MS = 400;
+const noteOf = (picks: readonly UiKey[], text: string) =>
+  [...picks.map((k) => t(k)), text.trim()].filter(Boolean).join(" ");
+
+/** 字の メモ。端末の 音声入力でも 書ける。撮った 絵に 印を 付けて、よく 使う ことばを 押すだけでも 残せる。 */
 function Typing({
+  id,
+  shot,
   noMic,
   onSave,
   onCancel,
 }: {
+  id: string;
+  shot: Promise<void>;
   noMic: boolean;
-  onSave: (note: string) => Promise<void>;
+  onSave: (note: string, marked: Blob | null) => Promise<void>;
   onCancel: () => void;
 }) {
   const [text, setText] = useState("");
+  const [picks, setPicks] = useState<readonly UiKey[]>([]);
+  const [src, setSrc] = useState<string | null>(null);
+  const [marked, setMarked] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const make = useRef<(() => Promise<Blob | null>) | null>(null);
+  const area = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    let gone = false;
+    let url: string | null = null;
+    void shot
+      .then(() => memoShots({ id }))
+      .then(([first]) => {
+        if (gone || !first) return;
+        url = URL.createObjectURL(first);
+        setSrc(url);
+      })
+      .catch(() => undefined);
+    return () => {
+      gone = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [id, shot]);
+  // 端末の 音声入力を すぐ 始められる ように、字の 所を 選んで おく。セリフの 声は、入力に 混ざるので 止める
+  useEffect(() => {
+    stopSpeak();
+    area.current?.focus({ preventScroll: true });
+  }, []);
+  // 長く 話した 文を なくさない ように、とちゅうでも 残す
+  const note = noteOf(picks, text);
+  useEffect(() => {
+    if (!note || saving) return;
+    const timer = window.setTimeout(
+      () => void patchMemo(id, { note }).catch(() => undefined),
+      DRAFT_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [id, note, saving]);
+
+  const finish = async () => {
+    if (saving) return;
+    setSaving(true);
+    // 音声入力の とちゅうで 押しても、さいごの ことばまで 入るのを 待つ
+    area.current?.blur();
+    if (text) {
+      await new Promise((ok) => window.setTimeout(ok, SETTLE_MS));
+    }
+    const last = noteOf(picks, area.current?.value ?? text);
+    if (!last && !marked) {
+      onCancel();
+      return;
+    }
+    await onSave(last, (await make.current?.().catch(() => null)) ?? null);
+  };
+  const how = dictationHint();
   return (
-    <Sheet title="tmemo.typeTitle" onClose={onCancel} testid="tmemo-typing">
+    // 押しまちがえて とじても、書いた 物は 残す（消す ときは「取り消す」）
+    <Sheet title="tmemo.typeTitle" onClose={() => void finish()} testid="tmemo-typing">
       {noMic && (
         <p className="rounded-xl bg-[#8a4b00] px-3 py-2 text-sm font-bold text-white">
           <RubyText text={t("tmemo.noMic")} />
         </p>
       )}
       <textarea
-        className="min-h-32 w-full rounded-xl border-2 border-[#b9c7dc] p-3 text-base"
+        ref={area}
+        className="min-h-24 w-full shrink-0 rounded-xl border-2 border-[#b9c7dc] p-3 text-base"
         aria-label={t("tmemo.typeTitle")}
+        placeholder={t("tmemo.typeHint")}
         value={text}
         onChange={(e) => setText(e.target.value)}
-        autoFocus
         data-testid="tmemo-text"
       />
+      {how && (
+        <p className="text-cocoa text-sm font-bold" data-testid="tmemo-dictate">
+          <RubyText text={t(how)} />
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {QUICK.map((k) => {
+          const on = picks.includes(k);
+          return (
+            <button
+              key={k}
+              type="button"
+              className={`btn min-h-11 px-3 text-sm ${on ? "btn-primary" : "btn-sub"}`}
+              aria-pressed={on}
+              onClick={() => setPicks((s) => (on ? s.filter((x) => x !== k) : [...s, k]))}
+              data-testid={`tmemo-${k.slice(6)}`}
+            >
+              <RubyText text={t(k)} />
+            </button>
+          );
+        })}
+      </div>
+      {src && (
+        <MarkPicture
+          src={src}
+          onChange={(fn) => {
+            make.current = fn;
+            setMarked(Boolean(fn));
+          }}
+        />
+      )}
       <button
         type="button"
-        className="btn btn-primary min-h-11"
-        disabled={!text.trim()}
-        onClick={() => void onSave(text.trim())}
+        className="btn btn-primary sticky bottom-0 min-h-11"
+        disabled={saving || !(note || marked)}
+        onClick={() => void finish()}
         data-testid="tmemo-text-save"
       >
         <RubyText text={t("tmemo.save")} />
@@ -413,11 +609,14 @@ function Menu({
   onClose,
   onType,
   onAi,
+  onScenes,
 }: {
   onClose: () => void;
   onType: () => void;
   onAi: () => void;
+  onScenes: () => void;
 }) {
+  const { write, set } = useMemoMode();
   const [, navigate] = useLocation();
   const play = usePlay();
   const playing = /\/stage\//.test(window.location.pathname) && Boolean(play.stageId);
@@ -453,6 +652,19 @@ function Menu({
         </button>
       )}
       {playing && (
+        <button
+          type="button"
+          className={row}
+          onClick={() => openSection(play.stageId, play.sectionId)}
+          data-testid="tmemo-again"
+        >
+          <RubyText text={t("tmemo.again")} />
+        </button>
+      )}
+      <button type="button" className={row} onClick={onScenes} data-testid="tmemo-to-scenes">
+        <RubyText text={t("tmemo.scenes")} />
+      </button>
+      {playing && (
         <button type="button" className={row} onClick={onAi} data-testid="tmemo-ai">
           <RubyText text={t("tmemo.ai")} />
         </button>
@@ -467,6 +679,15 @@ function Menu({
         data-testid="tmemo-list"
       >
         <RubyText text={t("tmemo.toList")} />
+      </button>
+      <button
+        type="button"
+        className={row}
+        aria-pressed={write}
+        onClick={() => set({ write: !write })}
+        data-testid="tmemo-write"
+      >
+        <RubyText text={t(write ? "tmemo.toVoice" : "tmemo.toWrite")} />
       </button>
       <p className="text-cocoa text-sm font-bold">
         <RubyText text={t("tmemo.menuHelp")} />

@@ -10,8 +10,13 @@ import { playActions, usePlay, waits, type PlayState } from "@/stages/play-store
 export type SkipTarget = "panel" | "choice" | "wait" | "words" | "tip" | "next" | null;
 
 export function skipTarget(
-  s: Pick<PlayState, "panel" | "choice" | "waitingFor" | "wordPreview" | "wordCheck" | "tip">,
+  s: Pick<
+    PlayState,
+    "panel" | "choice" | "waitingFor" | "wordPreview" | "wordCheck" | "tip" | "ended"
+  >,
 ): SkipTarget {
+  // 台本が 終わった あとの 画面（修了証・食べ物ずかん）を とばすと、何も 押せない 場面に 残って しまう
+  if (s.ended) return null;
   if (s.panel) return "panel";
   if (s.wordPreview || s.wordCheck) return "words";
   if (s.tip) return "tip";

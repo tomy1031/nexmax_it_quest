@@ -47,7 +47,8 @@ async function run<T>(
   try {
     return await once();
   } catch (e) {
-    if ((e as { name?: string } | null)?.name !== "InvalidStateError") throw e;
+    // iPad は、別の アプリから もどると つなぎが 切れて いる ことが ある（名前は 版で ちがう）。1回 開き直す
+    if ((e as { name?: string } | null)?.name === "QuotaExceededError") throw e;
     opening = null;
     return once();
   }
@@ -65,5 +66,7 @@ export const dbDelete = (store: TestStore, key: string): Promise<unknown> =>
 const under = (id: string) => IDBKeyRange.bound(`${id}:`, `${id}:\uffff`);
 export const dbUnder = <T>(store: TestStore, id: string): Promise<T[]> =>
   run<T[]>(store, "readonly", (s) => s.getAll(under(id)) as IDBRequest<T[]>);
+export const dbKeysUnder = async (store: TestStore, id: string): Promise<string[]> =>
+  (await run<IDBValidKey[]>(store, "readonly", (s) => s.getAllKeys(under(id)))).map(String);
 export const dbDeleteUnder = (store: TestStore, id: string): Promise<unknown> =>
   run(store, "readwrite", (s) => s.delete(under(id)));

@@ -4,6 +4,7 @@ import { ListenWeeks } from "@/app/ListenWeeks";
 import { stageLabelOf } from "@/app/listen-labels";
 import { GuideSay, ScreenHead } from "@/app/screen-parts";
 import { Thumb } from "@/app/thumbs";
+import { useTester } from "@/app/test-memo/mode";
 import { canPractice, practiceById, wholeBest, type PracticeFile } from "@/lib/listening/practice";
 import { useLineSaves } from "@/lib/listening/lines-store";
 import { useGame } from "@/lib/store";
@@ -22,10 +23,11 @@ import { RubyText } from "@/ui/RubyText";
  */
 export default function ListenScreen({ listeningId }: { listeningId?: string }) {
   const stages = useGame((s) => s.stages);
+  const tester = useTester();
   const progress = useLineSaves((s) => s.progress);
   if (!listeningId) return <ListenList />;
   const file = practiceById(listeningId);
-  if (!file || !canPractice(file, stages, progress)) return <Redirect to="/listen" />;
+  if (!file || !(tester || canPractice(file, stages, progress))) return <Redirect to="/listen" />;
   return <PracticePage key={file.id} file={file} />;
 }
 

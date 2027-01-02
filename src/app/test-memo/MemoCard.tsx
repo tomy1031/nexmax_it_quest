@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Ask } from "@/app/test-memo/Ask";
 import { priorityText } from "@/lib/test-memo/export";
 import {
@@ -22,8 +22,19 @@ export function MemoCard({ memo }: { memo: Memo }) {
   const [voice, setVoice] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
   const shotCount = memo.shots.length;
+  // 絵は、見えて いる カードだけ 読む（何十こも あると、iPad では 絵だけで 重く なる）
+  const card = useRef<HTMLLIElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const watch = new IntersectionObserver((list) => setNear(list.some((x) => x.isIntersecting)), {
+      rootMargin: "600px",
+    });
+    if (card.current) watch.observe(card.current);
+    return () => watch.disconnect();
+  }, []);
 
   useEffect(() => {
+    if (!near) return;
     let gone = false;
     let made: string[] = [];
     void memoShots(memo)
@@ -36,10 +47,11 @@ export function MemoCard({ memo }: { memo: Memo }) {
     return () => {
       gone = true;
       made.forEach((u) => URL.revokeObjectURL(u));
+      setShots([]);
     };
     // 絵の 数が かわった ときだけ 読み直す
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [memo.id, shotCount]);
+  }, [memo.id, memo.marked, shotCount, near]);
   useEffect(
     () => () => {
       if (voice) URL.revokeObjectURL(voice);
@@ -51,6 +63,7 @@ export function MemoCard({ memo }: { memo: Memo }) {
   const { stageId, sectionId } = memo.where;
   return (
     <li
+      ref={card}
       className="flex flex-col gap-2 rounded-2xl border-2 border-[#d5deec] bg-white p-3"
       data-testid="memo-card"
       data-shots={shots.length}
@@ -61,8 +74,8 @@ export function MemoCard({ memo }: { memo: Memo }) {
           {new Date(memo.at).toLocaleString("ja-JP")}
         </span>
       </p>
-      {shots.length > 0 && (
-        <div className="flex gap-2 overflow-x-auto">
+      {shotCount > 0 && kind !== "none" && (
+        <div className="flex min-h-40 gap-2 overflow-x-auto">
           {shots.map((u) => (
             <a key={u} href={u} target="_blank" rel="noreferrer" className="shrink-0">
               <img src={u} alt="" className="h-40 rounded-lg border border-[#b9c7dc]" />
@@ -70,7 +83,12 @@ export function MemoCard({ memo }: { memo: Memo }) {
           ))}
         </div>
       )}
-      {kind !== "full" && (
+      {memo.lost && (
+        <p className="text-cocoa text-sm font-bold" data-testid="memo-lost">
+          <RubyText text={t("offline.memoLost")} />
+        </p>
+      )}
+      {kind !== "full" && !memo.lost && (
         <p className="text-cocoa text-sm font-bold">
           <RubyText text={t(kind === "3d" ? "offline.only3d" : "offline.noShot")} />
         </p>
