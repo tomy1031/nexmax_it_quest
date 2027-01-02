@@ -1,3 +1,5 @@
+import { joinHeard, termsOf } from "@/lib/ai/live-hear";
+import { planSync, rowOf } from "@/lib/test-memo/sync";
 import { dictationHint } from "@/lib/test-memo/dictation";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
@@ -7,10 +9,9 @@ import { missingFiles } from "@/lib/offline/prepare";
 import { safeLoginDestination } from "@/lib/login-return";
 import { inStageOrder, memoMarkdown, splitBySize } from "@/lib/test-memo/export";
 import { findById, pickTexts } from "@/lib/test-memo/inside";
-import { withCopies, type Memo } from "@/lib/test-memo/memo";
+import { withCopies, type Memo, type MemoState } from "@/lib/test-memo/memo";
 import { rangeHas } from "@/lib/test-memo/picture";
 import { nextSection, skipTarget } from "@/lib/test-memo/skip";
-import { readTranscript } from "@/lib/test-memo/transcribe";
 import { crc32, makeZip } from "@/lib/test-memo/zip";
 import { canAskAi, logAi, testMode, useAiLog } from "@/lib/test-mode";
 import { waits } from "@/stages/play-store";
@@ -144,10 +145,14 @@ describe("まとめた 文", () => {
   });
 });
 
-it("文字に した 答えは、話した 文だけを 読む。形が ちがえば 使わない", () => {
-  expect(readTranscript("x")).toBeNull();
-  expect(readTranscript('{"heard":1}')).toBeNull();
-  expect(readTranscript('{"heard":" はい ","summary":"x"}')).toBe("はい");
+it("聞き取りを 助ける 言葉は、画面の カタカナ・漢字・英数字から 1回ずつ 取る", () => {
+  expect(termsOf("高橋さん、チケットを 見て。 チケット / Gemini は 朝礼の あと")).toEqual([
+    "高橋",
+    "チケット",
+    "Gemini",
+    "朝礼",
+  ]);
+  expect(termsOf("")).toEqual([]);
 });
 
 it("使った 字の 形だけを 絵に 入れる", () => {
@@ -156,6 +161,46 @@ it("使った 字の 形だけを 絵に 入れる", () => {
   expect(rangeHas("U+4E00-4E7F, U+41", chars)).toBe(true);
   expect(rangeHas("U+4E00-4E7F", chars)).toBe(false);
   expect(rangeHas("", chars)).toBe(true);
+});
+
+describe("メモを DB と 合わせる", () => {
+  const memo = (id: string, rev: number, state: MemoState = "todo") =>
+    ({ id, at: 1, rev, state }) as unknown as Memo;
+  it("新しい 方を 正と して、送る 物と もらう 物を 決める", () => {
+    const { push, pull } = planSync(
+      [
+        memo("new", 5),
+        memo("same", 5),
+        memo("edited", 9),
+        memo("old", 3),
+        memo("dropped", 9, "gone"),
+      ],
+      [
+        { id: "same", rev: 5, state: "todo" },
+        { id: "edited", rev: 7, state: "todo" },
+        { id: "old", rev: 8, state: "done" },
+        { id: "other", rev: 2, state: "todo" },
+        { id: "otherGone", rev: 2, state: "gone" },
+      ],
+    );
+    expect(push.map((m) => m.id)).toEqual(["new", "edited"]);
+    expect(pull).toEqual(["old", "other"]);
+  });
+  it("送る 物に 声は 入らない。終わった メモの 絵は 置かない", async () => {
+    const shot = new Blob([new Uint8Array([1, 2, 3])]);
+    const base = { ...memo("a", 5), screen: "x".repeat(9000), ms: 900, sent: 1, savedAt: 2 };
+    const row = await rowOf(base, [shot]);
+    expect(Object.keys(row).sort()).toEqual(["id", "memo", "reply", "rev", "shots", "state"]);
+    expect(row.shots).toEqual(["AQID"]);
+    expect(row.memo.screen).toHaveLength(8000);
+    expect(row.memo).not.toHaveProperty("sent");
+    expect((await rowOf({ ...base, state: "done" }, [shot])).shots).toBeNull();
+  });
+  it("細切れで 届いた 日本語を つなぐ", () => {
+    expect(joinHeard(" この ボタン は 小さい です。 OK button ")).toBe(
+      "このボタンは小さいです。 OK button",
+    );
+  });
 });
 
 describe("端末の 音声入力の 始め方", () => {

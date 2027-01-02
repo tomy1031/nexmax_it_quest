@@ -81,7 +81,7 @@ export function memoMarkdown(m: Memo, shots: readonly string[]): string {
 }
 
 /** 絵を 100KB くらいまで 小さく する（できなければ そのまま）。 */
-async function shrink(blob: Blob): Promise<Blob> {
+export async function shrink(blob: Blob): Promise<Blob> {
   if (blob.size <= SHOT_MAX) return blob;
   try {
     const img = await createImageBitmap(blob);

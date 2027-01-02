@@ -55,7 +55,7 @@ export function Sheet({
         role="dialog"
         aria-label={t(title)}
       >
-        <div className="flex items-center justify-between gap-3">
+        <div className="sticky -top-4 z-20 -mx-4 -mt-4 flex items-center justify-between gap-3 bg-white px-4 pt-4 pb-2">
           <h2 className="text-lg font-extrabold">
             <RubyText text={t(title)} />
           </h2>

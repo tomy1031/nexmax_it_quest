@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { AdminLoading } from "@/app/admin/parts";
 import { Ask } from "@/app/test-memo/Ask";
-import { MemoCard } from "@/app/test-memo/MemoCard";
+import { MemoList } from "@/app/test-memo/MemoList";
+import { Alert, Box, H, P } from "@/app/test-memo/parts";
 import { Preflight } from "@/app/test-memo/Preflight";
 import { PrepareBar } from "@/app/test-memo/PrepareBar";
 import { startPrepare } from "@/app/test-memo/start-prepare";
@@ -18,10 +19,7 @@ import {
   usePrepare,
   watchPrepare,
 } from "@/lib/offline/prepare";
-import { useSettings } from "@/lib/store";
-import { exportMemos, exportVoices } from "@/lib/test-memo/export";
-import { deleteMemo, loadMemos, memoVoice, patchMemo, useMemos } from "@/lib/test-memo/memo";
-import { transcribe, TranscribeError } from "@/lib/test-memo/transcribe";
+import { stateOf, useMemos } from "@/lib/test-memo/memo";
 import { t, type UiKey } from "@/lib/t";
 import { RubyText } from "@/ui/RubyText";
 
@@ -68,7 +66,7 @@ export function OfflineScreen() {
           <>
             <Prepare />
             <MemoSwitch />
-            <MemoList />
+            <Memos />
           </>
         ) : (
           <Box testid="admin-denied">
@@ -82,37 +80,6 @@ export function OfflineScreen() {
     </main>
   );
 }
-
-function Box({ children, testid }: { children: React.ReactNode; testid?: string }) {
-  return (
-    <section
-      className="glass-rainbow text-ink flex flex-col gap-3 rounded-[26px] p-5"
-      data-testid={testid}
-    >
-      {children}
-    </section>
-  );
-}
-
-const H = ({ text }: { text: string }) => (
-  <h2 className="text-xl font-extrabold">
-    <RubyText text={text} />
-  </h2>
-);
-const P = ({ k, vars }: { k: UiKey; vars?: Record<string, string | number> }) => (
-  <p className="font-bold">
-    <RubyText text={t(k, vars)} />
-  </p>
-);
-const Alert = ({ k, testid }: { k: UiKey; testid: string }) => (
-  <p
-    className="rounded-xl bg-[#8a4b00] px-3 py-2 font-bold text-white"
-    role="status"
-    data-testid={testid}
-  >
-    <RubyText text={t(k)} />
-  </p>
-);
 
 // ── 1. 準備 ──
 
@@ -267,200 +234,12 @@ function MemoSwitch() {
 
 // ── 3. 取った メモ ──
 
-const TR_ERR: Record<TranscribeError["reason"], UiKey> = {
-  noKey: "offline.trNoKey",
-  key: "offline.trKey",
-  busy: "offline.trBusy",
-  network: "offline.trNetwork",
-  audio: "offline.trAudio",
-};
-
-interface Made {
-  kind: "review" | "voice";
-  file: File;
-  url: string;
-  ids: string[];
-}
-
-/** 声を 順に 文字に する。とちゅうで 止まっても、つぎは 残りだけ。だめだった わけを 返す。 */
-async function writeAll(
-  onStep: (n: number, total: number) => void,
-  alive: () => boolean,
-): Promise<TranscribeError["reason"] | null> {
-  const waiting = useMemos.getState().list.filter((m) => m.audioType && !m.heard);
-  let bad: TranscribeError["reason"] | null = null;
-  for (const [i, m] of waiting.entries()) {
-    if (!alive()) return bad;
-    onStep(i + 1, waiting.length);
-    try {
-      const voice = await memoVoice(m);
-      if (!voice) continue;
-      const heard = await transcribe(useSettings.getState().geminiKey, m, voice);
-      // 何も 話して いない 録音は、もう 一度 送らない
-      await patchMemo(m.id, { heard: heard || t("offline.silent") });
-    } catch (e) {
-      bad = e instanceof TranscribeError ? e.reason : "network";
-      // 1つだけの 失敗（読めない・こんで いる）は とばす。キーや ネットなら、続けても だめなので 止める
-      if (bad !== "audio" && bad !== "busy") break;
-    }
-  }
-  return bad;
-}
-
-function markSaved(ids: readonly string[]): void {
-  const savedAt = Date.now();
-  for (const id of ids) void patchMemo(id, { savedAt });
-}
-
-function MemoList() {
-  const { list, loaded, failed } = useMemos();
-  const offline = useAuth((s) => s.offline);
-  const [step, setStep] = useState<string | null>(null);
-  const [message, setMessage] = useState<UiKey | null>(null);
-  const [made, setMade] = useState<Made[]>([]);
-  const [asking, setAsking] = useState(false);
-  const alive = useRef(true);
-
-  useEffect(() => {
-    alive.current = true;
-    void loadMemos();
-    return () => {
-      alive.current = false;
-    };
-  }, []);
-  useEffect(() => () => made.forEach((m) => URL.revokeObjectURL(m.url)), [made]);
-
-  const saved = list.filter((m) => m.savedAt);
-  const unsaved = list.length - saved.length;
-
-  const bundle = async (kind: Made["kind"]) => {
-    setMessage(null);
-    setMade([]);
-    setStep(t("offline.exporting"));
-    try {
-      if (kind === "review" && !offline) {
-        const bad = await writeAll(
-          (n, total) => setStep(t("offline.transcribing", { n, total })),
-          () => alive.current,
-        );
-        if (bad) setMessage(TR_ERR[bad]);
-        setStep(t("offline.exporting"));
-      }
-      const now = useMemos.getState().list;
-      const parts = kind === "review" ? await exportMemos(now) : await exportVoices(now);
-      const stamp = new Date().toISOString().slice(0, 16).replaceAll(/[-:]/g, "").replace("T", "-");
-      setMade(
-        parts.map((p, i) => {
-          const no = parts.length > 1 ? `-${i + 1}of${parts.length}` : "";
-          const file = new File([p.zip], `itquest-${kind}-${stamp}${no}.zip`, {
-            type: "application/zip",
-          });
-          return { kind, file, url: URL.createObjectURL(file), ids: p.ids };
-        }),
-      );
-    } catch {
-      setMessage("offline.errSpace");
-    } finally {
-      setStep(null);
-    }
-  };
-
-  const save = async (m: Made) => {
-    // ホーム画面の アプリ（iPad）では ダウンロードが 出ないので、共有の 画面から「ファイルに 保存」する
-    const standalone = (navigator as { standalone?: boolean }).standalone === true;
-    if (standalone && navigator.canShare?.({ files: [m.file] })) {
-      try {
-        await navigator.share({ files: [m.file] });
-      } catch {
-        return; // 保存しないで 閉じた
-      }
-    } else {
-      const a = document.createElement("a");
-      a.href = m.url;
-      a.download = m.file.name;
-      a.click();
-    }
-    if (m.kind === "review") markSaved(m.ids);
-  };
-
+function Memos() {
+  const n = useMemos((s) => s.list.filter((m) => stateOf(m) === "todo").length);
   return (
     <Box testid="offline-memos">
-      <H text={t("offline.listTitle", { n: list.length })} />
-      {!loaded ? (
-        <AdminLoading />
-      ) : failed ? (
-        <Alert k="offline.listFail" testid="offline-list-fail" />
-      ) : list.length === 0 ? (
-        <P k="offline.listNone" />
-      ) : (
-        <>
-          <P k="offline.transcribeHelp" />
-          <P k="offline.exportHelp" />
-          {unsaved > 0 && <P k="offline.unsaved" vars={{ n: unsaved }} />}
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              className="btn btn-primary min-h-12 text-lg"
-              disabled={step !== null}
-              onClick={() => void bundle("review")}
-              data-testid="offline-export"
-            >
-              <RubyText text={step ?? t("offline.export")} />
-            </button>
-            {made.map((m, i) => (
-              <button
-                key={m.url}
-                type="button"
-                className="btn btn-live min-h-12"
-                onClick={() => void save(m)}
-                data-testid="offline-export-save"
-              >
-                <RubyText text={t("offline.exportSave")} />
-                {made.length > 1 && ` ${i + 1}/${made.length}`} ({(m.file.size / 1e6).toFixed(1)}MB)
-              </button>
-            ))}
-            {list.some((m) => m.audioType) && (
-              <button
-                type="button"
-                className="btn btn-sub min-h-11 text-sm"
-                disabled={step !== null}
-                onClick={() => void bundle("voice")}
-                data-testid="offline-export-voice"
-              >
-                <RubyText text={t("offline.voiceExport")} />
-              </button>
-            )}
-            {saved.length > 0 && (
-              <button
-                type="button"
-                className="btn btn-sub min-h-11 text-sm"
-                onClick={() => setAsking(true)}
-                data-testid="offline-clear"
-              >
-                <RubyText text={t("offline.exported")} />
-              </button>
-            )}
-          </div>
-          {message && <Alert k={message} testid="offline-message" />}
-          {asking && (
-            <Ask
-              text={t("offline.exportedAsk", { n: saved.length })}
-              yes={t("offline.removeYes")}
-              onYes={() => {
-                setAsking(false);
-                for (const m of saved) void deleteMemo(m.id);
-              }}
-              onNo={() => setAsking(false)}
-              testid="offline-clear-ask"
-            />
-          )}
-          <ul className="flex flex-col gap-3">
-            {[...list].reverse().map((m) => (
-              <MemoCard key={m.id} memo={m} />
-            ))}
-          </ul>
-        </>
-      )}
+      <H text={t("offline.listTitle", { n })} />
+      <MemoList />
     </Box>
   );
 }
